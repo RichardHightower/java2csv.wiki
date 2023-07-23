@@ -1,38 +1,32 @@
 sequenceDiagram
-    participant DocGenerator
-    participant File
-    participant Arrays
-    participant Files
-    participant IOException
-    participant RuntimeException
-    participant StandardCharsets
-    
-    DocGenerator->>Arrays: listFiles((dir1, name) -> name.endsWith(".md"))
-    
-    Arrays-->>DocGenerator: File[]
-    
-    loop for each file
-        DocGenerator->>File: toPath()
+    title UML Sequence Diagram - generateAll Method
+
+    participant outputDir as outputDir
+    participant com.cloudurable.docgen.DocGenerator as DocGenerator
+    participant File as File
+    participant Arrays as Arrays
+    participant Files as Files
+    participant IOException as IOException
+    participant RuntimeException as RuntimeException
+    participant StandardCharsets as StandardCharsets
+
+    outputDir->>Arrays: listFiles((dir1, name) -> name.endsWith(".md"))
+    Arrays-->>outputDir: File[]
+
+    loop forEach file in File[]
+        outputDir->>File: toPath()
+        File-->>outputDir: Path
         
-        File-->>Paths: Path
+        outputDir->>Files: readString(Path)
+        Files-->>outputDir: String
         
-        Paths->>Files: readString(Path)
-        
-        Files-->>DocGenerator: String
-        
-        DocGenerator-->>DocGenerator: +
+        outputDir->>return: String + "\n"
     end
-    
-    DocGenerator->>Collectors: joining()
-    
-    Collectors-->>DocGenerator: String
-    
-    DocGenerator->>Files: write(new File(outputDir, "all.md").toPath(), all.getBytes(StandardCharsets.UTF_8))
-    
-    Files-->>DocGenerator: void
-    
-    DocGenerator-->>IOException: throw
-    
-    IOException-->>RuntimeException: throw
-    
-    RuntimeException-->>DocGenerator: void
+
+    outputDir->>Files: write(Path, String.getBytes(StandardCharsets.UTF_8))
+    Files-->>outputDir: void
+
+    opt Exception Handling
+        outputDir->>IOException: IOException
+        IOException-->>outputDir: RuntimeException
+    end

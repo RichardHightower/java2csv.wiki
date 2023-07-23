@@ -1,45 +1,38 @@
 sequenceDiagram
-    title UML Sequence Diagram - generateAllImprovements Method
-
+    title generateAllImprovements for class com.cloudurable.docgen.DocGenerator
     participant DocGenerator
-
-    Note over DocGenerator: com.cloudurable.docgen
-
     participant File
     participant Arrays
-    participant Stream
     participant Files
     participant IOException
-
-    DocGenerator->File: outputDir
-    File-->DocGenerator: File object
-
-    alt Check if outputDir contains files with .md extension
-        DocGenerator->>Arrays: outputDir.listFiles()
-        Arrays-->>DocGenerator: File[] array
-
-        loop Loop through each file in the array
-            DocGenerator->>File: file.toPath()
-            File-->>DocGenerator: Path object
-
-            alt Check if name ends with .md
-                File->>String: name.endsWith(".md")
-                String-->>File: true
-
-                DocGenerator->>Files: Files.readString()
-                Files-->>DocGenerator: String content
-                DocGenerator->>String: content + "
-
-            else
-                String-->>File: false
-            end
+    
+    Note right of DocGenerator: A note
+    
+    DocGenerator->>File: Invoke method listFiles((dir1, name) -> name.endsWith(".md"))
+    File-->>DocGenerator: Return array of files
+    
+    loop Iterate through files
+        File->>Arrays: Invoke method stream(array)
+        Arrays-->>File: Return stream of files
+        
+        loop Map files to strings
+            File->>Files: Invoke method toPath()
+            Files-->>File: Return path of file
+            File->>Files: Invoke method readString(path)
+            Files-->>File: Return content of file as string
+            File->>DocGenerator: Return string
+            
+            Note over DocGenerator: Collect strings into 'all'
+            
+            DocGenerator->>DocGenerator: Concatenate strings
+            
         end
-
-        DocGenerator->>Collectors: Collectors.joining()
-        Collectors-->>DocGenerator: String all
-
-        DocGenerator->>Files: Files.write()
-        Files-->>DocGenerator: void
-    else
-        IOException-->>DocGenerator: IOException thrown
+        
+        DocGenerator->>File: Invoke method write(path, content)
+        File-->>DocGenerator: Write 'all' to file
+    
     end
+    
+    DocGenerator->>IOException: Throw exception
+    
+    Note left of DocGenerator: Another note

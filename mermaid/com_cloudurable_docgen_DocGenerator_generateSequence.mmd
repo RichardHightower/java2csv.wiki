@@ -2,60 +2,33 @@ sequenceDiagram
     participant DocGenerator
     participant FileUtils
     participant Result
-    participant StringUtils
-    participant ProcessBuilder
 
-    DocGenerator->>StringUtils: extractSequenceDiagram(mermaidContent)
-    StringUtils-->>DocGenerator: extractedSequenceDiagram
+    Note right of DocGenerator: A note
 
-    DocGenerator->>FileUtils: writeFile(mermaidMethodFile, mermaidContent)
-    FileUtils-->>DocGenerator: success
+    DocGenerator->>FileUtils: writeFile
+    DocGenerator->>Result: runMmdc
+    Result-->>DocGenerator: Result
 
-    loop Repeat 3 times
-        DocGenerator->>ProcessBuilder: runMmdc(mermaidMethodFile, pngMethodFile)
-        ProcessBuilder-->>DocGenerator: result
-
-        alt Check for errors
-            DocGenerator->>Result: result.result != 0 || result.exception != null
-            Result-->>DocGenerator: true
-
-            DocGenerator->>DocGenerator: error message
-        else
-            DocGenerator-->>Result: false
-            Result-->>DocGenerator: result
-        end
-
-        alt Check if pngMethodFile exists
-            DocGenerator->>FileUtils: pngMethodFile.exists()
-            FileUtils-->>DocGenerator: true
-
-            alt Check inlineMermaid value
-                DocGenerator->>DocGenerator: inlineMermaid
-                DocGenerator-->>StringUtils: false
-                StringUtils-->>DocGenerator: false
-                DocGenerator->>MarkdownBuilder: append ![sequence diagram](./images/imageForMethod)
-                MarkdownBuilder-->>DocGenerator: success
-            else
-                DocGenerator->>DocGenerator: inlineMermaid
-                DocGenerator-->>StringUtils: true
-                StringUtils-->>DocGenerator: true
-                DocGenerator->>MarkdownBuilder: append mermaidContent
-                MarkdownBuilder-->>DocGenerator: success
-            end
-        else
-            DocGenerator-->>FileUtils: false
-            FileUtils-->>DocGenerator: false
-        end
-
-        alt Check if conditions are met to break loop
-            DocGenerator->>StringUtils: mermaidContent == null || mermaidContent.isBlank()
-            StringUtils-->>DocGenerator: true
-
-            DocGenerator-->>DocGenerator: continue loop
-        else
-            DocGenerator-->>StringUtils: false
-            StringUtils-->>DocGenerator: false
+    alt Mermaid content is blank
+        DocGenerator->>DocGenerator: continue
+    else Mermaid content is not blank
+        FileUtils->>FileUtils: writeFile
+        FileUtils-->>DocGenerator: File written
+        Result->>Result: result != 0 or exception != null
+        alt Result has errors or exception
+            DocGenerator-->>DocGenerator: Add error message
+            DocGenerator-->>DocGenerator: Retry
+        else Result is successful
+            Result-->>DocGenerator: Result
         end
     end
 
-    Note over DocGenerator: Return markdownBuilder.toString()
+    alt pngMethodFile exists
+        alt inlineMermaid is false
+            DocGenerator->>markdownBuilder: append image
+        else inlineMermaid is true
+            DocGenerator->>markdownBuilder: append mermaidContent
+        end
+    else pngMethodFile does not exist
+        Note over DocGenerator, FileUtils, Result: File does not exist
+    end

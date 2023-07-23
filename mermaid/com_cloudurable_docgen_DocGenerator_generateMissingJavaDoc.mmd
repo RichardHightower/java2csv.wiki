@@ -1,0 +1,74 @@
+sequenceDiagram
+    title UML Sequence Diagram for generateMissingJavaDoc Method
+
+    participant "com.cloudurable.docgen.DocGenerator" as DG
+    participant "java.nio.file.Path" as Path
+    participant "java.nio.file.Files" as Files
+    participant "java.util.Map" as Map
+    participant "com.cloudurable.docgen.JavaItem" as JavaItem
+    participant "java.lang.StringBuilder" as StringBuilder
+    participant "java.io.File" as File
+
+    Note over DG: create\nnew directory
+    DG ->> Path: createDirectory("javadoc")
+
+    Note over DG: check if\ninput directory exists
+    DG ->> Files: exists(inputDirectoryPath)
+
+    Note over DG: generate\nJavaDoc All
+    DG ->> DG: generateJavaDocAll(outputDir)
+
+    Note over DG: scan\ndirectory for Java items
+    DG ->> Path: scanDirectory(inputDirectoryPath)
+    Path ->> JavaItem: getListOfJavaItems()
+
+    Note over DG: map Java items\nto package names
+    DG ->> Map: mapItemsToPackages(javaItems)
+
+    loop for each entry in map
+        Note over DG: retrieve package name
+        DG ->> Map: getPackageName(entry)
+
+        Note over DG: generate markdown file name
+        DG ->> DG: generateMarkdownFileName(packageName)
+
+        Note over DG: check if file exists
+        DG ->> Files: exists(markdownFilePath)
+
+        alt file does not exist
+            Note over DG: create StringBuilder
+            DG ->> StringBuilder: create()
+
+            Note over DG: append package name as heading
+            DG ->> StringBuilder: appendHeading(packageName)
+
+            Note over DG: get Java classes in package
+            DG ->> Map: getClassesInPackage(packageName)
+
+            loop for each Java class
+                Note over DG: check if Java class has JavaDoc
+                DG ->> JavaItem: hasJavaDoc(javaClass)
+
+                Note over DG: generate JavaDoc for class
+                DG ->> DG: generateJavaDocForClass(javaClass)
+
+                loop for each method in class
+                    Note over DG: generate JavaDoc for method
+                    DG ->> DG: generateMethodJavaDoc(method)
+                end
+            end
+
+            Note over DG: write contents to markdown file
+            DG ->> Files: writeContentsToFile(markdownFilePath, stringBuilder)
+        else file exists
+            Note over DG: skip to next iteration
+        end
+    end
+
+    alt input directory does not exist
+        Note over DG: throw IllegalStateException
+        DG ->> DG: throwIllegalStateException("Input directory does not exist")
+    else input directory is not a directory
+        Note over DG: throw IllegalStateException
+        DG ->> DG: throwIllegalStateException("Input directory is not a directory")
+    end

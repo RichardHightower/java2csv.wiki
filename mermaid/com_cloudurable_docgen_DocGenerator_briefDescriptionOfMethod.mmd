@@ -1,45 +1,22 @@
 sequenceDiagram
-    title UML Sequence Diagram for briefDescriptionOfMethod()
-    
-    participant DocGenerator
-    participant JavaItem
-    participant JavaItem2
-    participant StringBuilder
-    participant String
-    participant chat()
-    
-    Note right of DocGenerator: A note
-    
-    DocGenerator->String: Format method input string
-    DocGenerator->chat(): Call chat() method
-    chat()-->>DocGenerator: Return output
-    
-    Note over DocGenerator, chat(): Another note
-    
-    DocGenerator->JavaItem: Call getSimpleName()
-    JavaItem-->>DocGenerator: Return simple name
-    
-    DocGenerator->JavaItem: Call getName()
-    JavaItem-->>DocGenerator: Return name
-    
-    DocGenerator->JavaItem2: Call getBody()
-    JavaItem2-->>DocGenerator: Return body
-    
-    Note over DocGenerator: Create markdown output
-    
-    DocGenerator->StringBuilder: Append to markdownBuilder
-    StringBuilder-->>DocGenerator: Return updated markdownBuilder
-    
-    DocGenerator->String: Call isBlank()
-    String-->>DocGenerator: Return boolean value
-    
-    alt Check if output is not blank
-        DocGenerator->StringBuilder: Append to markdownBuilder
-    else Output is blank
-        DocGenerator->StringBuilder: Do nothing
+    title UML Sequence Diagram for briefDescriptionOfMethod
+
+    participant DocGenerator as D
+    participant JavaItem as J
+
+    D->>J: call briefDescriptionOfMethod(javaClass, javaMethod)
+
+    alt output is not null and not blank
+        Note right of D: A note
+        D->>J: call chat(...) with formatted string
+        J-->D: return output
+        Note left of D: Append output to markdownBuilder
+        D->>markdownBuilder: append formatted output
+    else output is null or blank
+        Note right of D: A note
+        D->>System.out: Print the exception stack trace
+        Note left of D: Return empty string
+        D->>D: return empty string
     end
-    
-    DocGenerator->String: Call toString()
-    String-->>DocGenerator: Return markdown string
-    
-    Note over DocGenerator: Return markdown string
+
+    D->>markdownBuilder: return markdownBuilder.toString()

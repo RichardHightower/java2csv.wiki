@@ -1,29 +1,24 @@
 sequenceDiagram
-    participant DocGenerator
-    participant String
-    participant StringBuilder
-    participant boolean
-    participant String[]
-    participant boolean
+    title extractSequenceDiagram method for class com.cloudurable.docgen.DocGenerator
 
-    Note over DocGenerator: extractSequenceDiagram(String mermaidCode)
+    participant System
+    participant com.cloudurable.docgen.DocGenerator
 
-    DocGenerator->String: replace("mermaid\n", "")
-    String->String: replace("", "")
-    String->String[]: split("\n")
-    boolean->boolean: foundStart = false
+    System-->>com.cloudurable.docgen.DocGenerator: extractSequenceDiagram(mermaidCode)
+    com.cloudurable.docgen.DocGenerator-->>System: extractedCode
 
-    loop For each line in lines
-        alt If line starts with "sequenceDiagram"
-            boolean->boolean: foundStart = true
-            DocGenerator->StringBuilder: append(line + "\n")
-        else If foundStart is true
-            alt If line is not empty and first character is a space
-                DocGenerator->StringBuilder: append(line + "\n")
-            else
-                DocGenerator->StringBuilder: append("\n")
-            end
+    Note right of com.cloudurable.docgen.DocGenerator: Replace mermaid code characters
+
+    com.cloudurable.docgen.DocGenerator-->>com.cloudurable.docgen.DocGenerator: Iterate through each line
+
+    alt Found start of sequence diagram
+        com.cloudurable.docgen.DocGenerator-->>System: Append line to extractedCode (if line starts with sequenceDiagram)
+    else
+        alt Line is an indented line
+            com.cloudurable.docgen.DocGenerator-->>com.cloudurable.docgen.DocGenerator: Append line to extractedCode
+        else
+            com.cloudurable.docgen.DocGenerator-->>System: Append new line to extractedCode
         end
     end
 
-    stringBuilder-->DocGenerator: toString().trim()
+    System-->>com.cloudurable.docgen.DocGenerator: Return extractedCode (trimmed)

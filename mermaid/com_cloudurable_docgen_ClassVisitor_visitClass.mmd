@@ -1,10 +1,6 @@
 sequenceDiagram
     participant ClassVisitor
     participant JavaItem
-    participant ClassOrInterfaceDeclaration
-    participant JavaItemType
-    participant String
-    participant String[]
 
     ClassVisitor->>ClassVisitor: visitClass(String packageName, String importBody, ClassOrInterfaceDeclaration cls)
     ClassVisitor-->JavaItem: javaItem = JavaItem.builder()...

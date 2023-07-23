@@ -1,31 +1,36 @@
 sequenceDiagram
-    title runMmdc
-    participant "DocGenerator" as DG
-    participant "Process" as P
-    participant "ExecutorService" as ES
-    participant "CountDownLatch" as CDL
-    participant "Result" as R
-    DG->>ES: Submit tasks
-    loop Read Output
-        DG->>P: Read input stream
-        P-->>DG: Output line
-        DG->>ES: Update outputRef
-    end
-    loop Read Error
-        DG->>P: Read error stream
-        P-->>DG: Error line
-        DG->>ES: Update errorRef
-    end
-    DG->>P: Wait for process
-    P-->>DG: Exit code
-    CDL-->DG: Await latch
-    alt Latch Timeout
-        ES->>R: Shutdown executorService
-        DG->>R: Return failure result
-    else Latch Success
-        ES->>R: Shutdown executorService
-        DG->>R: Return success result
-    end
-    alt Exception
-        DG-->>R: Return exception result
-    end
+    participant runMmdc
+    participant File
+    participant ExecutorService
+    participant AtomicReference
+    participant CountDownLatch
+    participant Process
+    participant BufferedReader
+    participant InputStreamReader
+    participant StringBuilder
+    participant Result
+
+    activate runMmdc
+    runMmdc->>File: create()
+    runMmdc->>ExecutorService: newCachedThreadPool()
+    runMmdc->>AtomicReference: set(new StringBuilder())
+    runMmdc->>AtomicReference: set(new StringBuilder())
+    runMmdc->>CountDownLatch: new(2)
+    runMmdc->>Process: exec()
+    runMmdc->>BufferedReader: new(InputStreamReader)
+    runMmdc->>InputStreamReader: new()
+    runMmdc-->>CountDownLatch: countDown()
+    runMmdc->>BufferedReader: new(InputStreamReader)
+    runMmdc->>InputStreamReader: new()
+    runMmdc-->>CountDownLatch: countDown()
+    runMmdc->>Process: waitFor() 
+    runMmdc-->>Process: exitCode
+    runMmdc->>CountDownLatch: await()
+    runMmdc-->>ExecutorService: shutdown()
+    runMmdc-->>AtomicReference: get()
+    runMmdc-->>AtomicReference: get()
+    runMmdc-->>Result: new()
+
+    deactivate runMmdc
+
+    Note over runMmdc: runMmdc method\ncreate input and output files\ndisplay command\nexecute process\nread process input stream\nread process error stream\nwait for process to complete\nshutdown executor service\nget output and error\ncreate result

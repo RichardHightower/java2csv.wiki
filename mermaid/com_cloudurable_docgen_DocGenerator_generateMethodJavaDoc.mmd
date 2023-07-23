@@ -1,26 +1,39 @@
 sequenceDiagram
-    title UML Sequence Diagram - generateMethodJavaDoc
-
     participant DocGenerator
     participant JavaItem
     participant StringBuilder
+    participant String
+    participant Exception
 
-    DocGenerator->>StringBuilder: generateMethodJavaDoc(markdownBuilder, javaClass, classJavaDoc, javaMethod)
-    alt Javadoc is null or blank
-        StringBuilder->>StringBuilder: append("## METHOD JAVADOC " + javaMethod.getDefinition())
-        DocGenerator->>DocGenerator: chat(...)
-        alt Output is not null or blank
-            StringBuilder->>StringBuilder: append("
-
-
-            StringBuilder->>StringBuilder: append("
-
-
-
-
-        else Output is null or blank
-            DocGenerator->>Exception: printStackTrace()
+    Note over DocGenerator: Create method generateMethodJavaDoc
+    DocGenerator->>StringBuilder: initialize markdownBuilder
+    DocGenerator->>JavaItem: retrieve javaClass
+    JavaItem->JavaItem: get classJavaDoc
+    DocGenerator->>JavaItem: retrieve javaMethod
+    JavaItem->JavaItem: get javaMethod.getJavadoc()
+    Note right of JavaItem: Check if javaMethod.javadoc\nis null or blank
+    JavaItem-->>DocGenerator: boolean result
+    DocGenerator-->>JavaItem: result
+    alt javaMethod.getJavadoc() is null or blank
+        DocGenerator->>StringBuilder: append "## METHOD JAVADOC " + javaMethod.getDefinition()
+        DocGenerator->>JavaItem: retrieve javaMethod
+        JavaItem->>JavaItem: getSimpleName
+        JavaItem->>JavaItem: getName
+        JavaItem->>JavaItem: retrieve javaClass
+        JavaItem->>JavaItem: getSimpleName
+        JavaItem->JavaItem: getBody
+        DocGenerator->>JavaItem: get classJavaDoc
+        JavaItem-->DocGenerator: classJavaDoc
+        DocGenerator->JavaItem: getSimpleName
+        DocGenerator->StringBuilder: append "### " + javaMethod.getSimpleName()
+        DocGenerator->>JavaItem: getSimpleName
+        DocGenerator->>StringBuilder: append "java\n" + output + "\n"
+        alt output is not null or blank
+            JavaItem-->DocGenerator: output
+        else output is null or blank
+            DocGenerator-->>Exception: handle exception
         end
-    else Javadoc is not null or blank
-        DocGenerator->>Exception: printStackTrace()
+    else javaMethod.getJavadoc() is not null or blank
+        Note over DocGenerator: Do nothing
+        Note left of StringBuilder: Another note
     end

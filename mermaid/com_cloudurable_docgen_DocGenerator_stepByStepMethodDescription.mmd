@@ -1,28 +1,28 @@
 sequenceDiagram
-    title UML Sequence Diagram - stepByStepMethodDescription
+    participant SoftwareEngineer
+    participant JavaItem
+    participant JavaMethod
+    participant StringBuilder
+    participant String
+    participant StringBuilder
+    participant chat
+    participant output
 
-    participant SE as Software Engineer
-    participant DG as DocGenerator
-    participant JI as JavaItem
-    participant JM as JavaMethod
-
-    SE->>DG: Call stepByStepMethodDescription(JI, JM)
-    Note right of DG: Generates step-by-step description
-    DG->>JI: GetSimpleName()
-    DG->>JI: getName()
-    DG->>JM: getBody()
-    JM-->>DG: Return method body
-    DG->>SE: Return markdown description
-    Note left of SE: Return description
-
-    alt Output is not blank
-        SE->>DG: Create markdownBuilder
-        Note over DG: Append markdown title
-        Note over DG: Append output to markdown
-        DG->>SE: Return markdownBuilder
-
-    else Output is blank
-        DG->>SE: Return empty string
+    SoftwareEngineer->>JavaItem: Call stepByStepMethodDescription(javaClass, javaMethod)
+    JavaItem->>JavaMethod: getSimpleName()
+    JavaItem->>JavaClass: getName()
+    JavaMethod->>JavaItem: getBody()
+    JavaMethod-->SoftwareEngineer: Return javaMethod.getBody()
+    SoftwareEngineer->>String: format()
+    String->>chat: Call chat()
+    chat-->SoftwareEngineer: Return output
+    opt Output is not blank
+        SoftwareEngineer->>StringBuilder: Call append()
+        StringBuilder->>String: Append "### javaMethod.getSimpleName() Step by Step"
+        StringBuilder->>output: Append output
+        SoftwareEngineer->>StringBuilder: Call toString()
+        StringBuilder-->SoftwareEngineer: Return markdownBuilder.toString()
     end
-    Note over DG: Catch exception if any
-    DG->>SE: Return empty string
+    SoftwareEngineer->>Exception: Catch Exception
+    Exception->>Exception: Print Stack Trace
+    Exception-->SoftwareEngineer: Return ""
