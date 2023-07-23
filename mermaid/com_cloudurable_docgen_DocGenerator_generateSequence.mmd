@@ -2,16 +2,16 @@ sequenceDiagram
     participant DocGenerator as "Doc Generator"
     participant FileUtils as "File Utils"
     participant Result as "Result"
-    participant markdownBuilder as "Markdown Builder"
+    participant MarkdownBuilder as "Markdown Builder"
     participant System as "System"
-    participant searchNewsFunc as "searchNewsFunc"
-
+    participant searchNewsFunc as "Search News Function"
+    
     Note right of DocGenerator: A note
-
+    
     DocGenerator->>FileUtils: writeFile
     DocGenerator->>Result: runMmdc
     Result-->>DocGenerator: Result
-
+    
     alt Mermaid content is blank
         DocGenerator->>DocGenerator: continue
     else Mermaid content is not blank
@@ -25,53 +25,15 @@ sequenceDiagram
             Result-->>DocGenerator: Result
         end
     end
-
+    
     alt pngMethodFile exists
         alt inlineMermaid is false
-            DocGenerator->>markdownBuilder: append image
+            DocGenerator->>MarkdownBuilder: append image
         else inlineMermaid is true
-            DocGenerator->>markdownBuilder: append mermaidContent
+            DocGenerator->>MarkdownBuilder: append mermaidContent
         end
     else pngMethodFile does not exist
         Note over DocGenerator, FileUtils, Result: File does not exist
     end
-
+    
     System-->>searchNewsFunc: return
-
-    %% Descriptions
-    participant DocGenerator as "Document Generator"
-    participant FileUtils as "File Utils"
-    participant Result as "Result"
-    participant markdownBuilder as "Markdown Builder"
-    participant System as "System"
-    participant searchNewsFunc as "Search News Function"
-
-    DocGenerator->>FileUtils: Write file using write-file function
-    DocGenerator->>Result: Run Mmdc (Mermaid Compiler) using result function
-    Note right of DocGenerator: Diagram generation
-    Result-->>DocGenerator: Returns the result to DocGenerator
-
-    alt Mermaid content is blank
-        DocGenerator->>DocGenerator: Continue without generating diagram
-    else Mermaid content is not blank
-        FileUtils->>FileUtils: Write file using write-file function
-        FileUtils-->>DocGenerator: File is written successfully
-        Result->>Result: Check if result has errors or exceptions
-        alt Result has errors or exception
-            DocGenerator-->>DocGenerator: Add error message and retry
-        else Result is successful
-            Result-->>DocGenerator: Return the result
-        end
-    end
-
-    alt pngMethodFile exists
-        alt inlineMermaid is false
-            DocGenerator->>markdownBuilder: Append the diagram as an image
-        else inlineMermaid is true
-            DocGenerator->>markdownBuilder: Append the mermaid content
-        end
-    else pngMethodFile does not exist
-        Note over DocGenerator, FileUtils, Result: File does not exist
-    end
-
-    System-->>searchNewsFunc: Return from searchNewsFunc
