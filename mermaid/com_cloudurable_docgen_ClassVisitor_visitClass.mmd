@@ -1,18 +1,25 @@
 sequenceDiagram
+    title com.cloudurable.docgen.ClassVisitor - visitClass Method
+
     participant ClassVisitor
-    participant JavaItem
+    participant cls
+    participant javaItem
+    participant method
+    participant field
 
-    ClassVisitor->>ClassVisitor: visitClass(String packageName, String importBody, ClassOrInterfaceDeclaration cls)
-    ClassVisitor-->JavaItem: javaItem = JavaItem.builder()...
-    loop Iterate over child nodes
-        ClassVisitor->>ClassVisitor: visitClassType(packageName, importBody, javaItem, (ClassOrInterfaceDeclaration) clsInner)
-    end
-      
-    ClassVisitor->>JavaItem: javaItems.add(javaItem)
-    loop Iterate over methods
-        ClassVisitor->>ClassVisitor: visitMethod(javaItem, method)
-    end
+    ClassVisitor->>cls: visitClass(String packageName, String importBody, ClassOrInterfaceDeclaration cls)
+    Note right of cls: Extract JavaDoc from cls\nGet parts from getBodyDefinition(cls, 200)\nAssign parts to javaDoc and code
 
-    loop Iterate over fields
-        ClassVisitor->>ClassVisitor: visitField(javaItem, field)
-    end
+    cls->>javaItem: getSmallDefinition(code)
+    Note right of javaItem: Build JavaItem using importBody, type, name, simpleName, definition, javadoc, and code
+    javaItem->>javaItems: add(javaItem)
+
+    cls->>cls: getChildNodes()
+    cls-->>javaItem: stream(n -> n instanceof ClassOrInterfaceDeclaration)
+    Note over javaItem: forEach clsInner -> visitClassType(packageName, importBody, javaItem, clsInner)
+
+    cls->>cls: getMethods()
+    cls-->>method: forEach(method -> visitMethod(javaItem, method))
+
+    cls->>cls: getFields()
+    cls-->>field: forEach(field -> visitField(javaItem, field))

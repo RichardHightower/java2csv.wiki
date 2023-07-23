@@ -1,48 +1,28 @@
 sequenceDiagram
-    title UML Sequence Diagram for visit method in com.cloudurable.docgen.ClassVisitor
+    title com.cloudurable.docgen.ClassVisitor.visit()
 
-    participant ClassVisitor
-    participant compilationUnit
-    participant cls
-    participant Void
-    participant NodeWithName
-    participant Node
-    participant Collectors
+    participant CV as ClassVisitor
+    participant CUI as CompilationUnit
+    participant COID as ClassOrInterfaceDeclaration
+    participant NWN as NodeWithName
+    participant N as Node
 
-    ClassVisitor->>compilationUnit: getPackageDeclaration
-    Note right of compilationUnit: returns Optional
-    alt No Package Declaration
-        compilationUnit->>ClassVisitor: orElse("")
-    else Package Declaration
-        compilationUnit->>ClassVisitor: map(NodeWithName::getNameAsString)
+    CV->>COID: visit(ClassOrInterfaceDeclaration cls, Void arg)
+    alt Check if the class is not an inner class and not static
+        COID->>COID: isInnerClass()
+        COID->>COID: isStatic()
+        COID-->>CV: false
+
+        CV->>CUI: Get package name from CompilationUnit
+        CUI->>NWN: getNameAsString()
+        NWN-->>CV: package name
+
+        CV->>CUI: Get all imports from CompilationUnit
+        CUI->>N: getImports()
+        N-->>CV: List of imports (joined with "\n")
+
+        CV->>CV: Call visitClass with package name, imports, and cls
+        CV-->>COID: Continue superclass visit
+    else
+        COID-->>CV: true
     end
-
-    ClassVisitor->>compilationUnit: getImports
-    Note right of compilationUnit: returns Stream
-    alt No Imports
-        compilationUnit->>ClassVisitor: map(Node::toString).collect(Collectors.joining("\n"))
-    else With Imports
-        compilationUnit->>ClassVisitor: map(Node::toString).collect(Collectors.joining("\n"))
-    end
-
-    ClassVisitor->>cls: isInnerClass
-    Note right of cls: returns boolean
-    alt Not Inner Class
-        cls->>ClassVisitor: false
-    else Inner Class
-        cls->>ClassVisitor: true
-    end
-
-    ClassVisitor->>cls: isStatic
-    Note right of cls: returns boolean
-    alt Not Static
-        cls->>ClassVisitor: false
-    else Static
-        cls->>ClassVisitor: true
-    end
-
-    ClassVisitor->>this: visitClass(packageDeclaration, imports, cls)
-    Note right of this: Calls visitClass method
-
-    this->>super: visit(cls, arg)
-    Note right of super: Calls superclass's visit method

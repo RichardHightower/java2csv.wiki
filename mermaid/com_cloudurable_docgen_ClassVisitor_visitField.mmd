@@ -3,9 +3,10 @@ sequenceDiagram
     participant JavaItem
     participant FieldDeclaration
 
-    ClassVisitor ->> ClassVisitor: Extract JavaDoc and code from field
-    Note right of ClassVisitor: extractJavaDoc(toString())
-    ClassVisitor ->> JavaItem: builder().type(JavaItemType.FIELD).name(parent.getName() + "." + fieldName(field)).simpleName(fieldName(field)).definition(code).javadoc(javaDoc).parent(parent).build()
-    ClassVisitor ->> javaItems: add(javaItem)
-
-    Note over ClassVisitor, JavaItem: Method Execution
+    ClassVisitor->>JavaItem: visitField(parent, field)
+    JavaItem->>ClassVisitor: type = FIELD
+    JavaItem->FieldDeclaration: getName()
+    FieldDeclaration->>ClassVisitor: parent.getName()
+    FieldDeclaration->>ClassVisitor: fieldName(field)
+    ClassVisitor->>JavaItem: build()
+    JavaItem->>ClassVisitor: add(javaItem)

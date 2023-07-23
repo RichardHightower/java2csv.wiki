@@ -1,24 +1,17 @@
 sequenceDiagram
-    participant ClassVisitor
-    participant String
-    participant Matcher
-    participant String[]
-    
-    Note right of ClassVisitor: extractJavaDoc\nStep by Step
-    
-    ClassVisitor->Matcher: Create matcher using JAVA_DOC_REGEX
-    Matcher->String: Apply pattern to code
-    String-->Matcher: Code
-    Matcher->Matcher: Find a match in code
-    alt Match found
-        Matcher-->String: Javadoc
-        Matcher->String: Get methodCode
-        
-        String-->String[]: Return Javadoc, methodCode
-        
-    else Match not found
-        Matcher-->String: No match
-        String-->String: Empty javadoc
-        String-->String[]: Return javadoc, code
-    
+    title UML Sequence Diagram - extractJavaDoc()
+
+    participant classVisitor as ClassVisitor
+    participant matcher as Matcher
+
+    classVisitor->matcher: match JavaDoc regex (JAVA_DOC_REGEX)
+    note right of matcher: regex matching
+    alt Javadoc found
+        matcher->classVisitor: get Javadoc comment (group())
+        classVisitor->matcher: get method code (substring())
+        classVisitor->classVisitor: create String array with Javadoc and method code
+    else Javadoc not found
+        classVisitor->classVisitor: create empty String array
     end
+
+    classVisitor->>matcher: return String array

@@ -1,1 +1,33 @@
-sequenceDiagram
+---
+title: Package com.cloudurable.docgen
+---
+
+classDiagram
+    class ClassVisitor{
+        -Pattern JAVA_DOC_REGEX
+        -List<JavaItem> javaItems
+        -CompilationUnit compilationUnit
+    }
+
+    class Main{
+
+    }
+
+    class JavaItem{
+        -String importBody
+        -String body
+        -String javadoc
+        -String name
+        -String simpleName
+        -String definition
+        -JavaItem parent
+        -JavaItemType type
+    }
+
+    class DocGenerator{
+        -String PRODUCT_MANAGER
+        -String inputDirectoryPath
+        -String outputFile
+        -boolean inlineMermaid
+        -boolean useExistingMermaidIfFound
+    }

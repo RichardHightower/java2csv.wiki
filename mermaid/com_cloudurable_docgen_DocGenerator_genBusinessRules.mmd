@@ -1,14 +1,14 @@
 sequenceDiagram
     title genBusinessRules Method
 
-    participant DocGenerator
-    participant File
-    participant List
-    participant Map
-    participant StringBuilder
-    participant Files
-    participant IOException
-    participant IllegalStateException
+    participant DocGenerator as DocGenerator
+    participant File as File
+    participant List as List
+    participant Map as Map
+    participant StringBuilder as StringBuilder
+    participant Files as Files
+    participant IOException as IOException
+    participant IllegalStateException as IllegalStateException
 
     Note over DocGenerator: Caller
 
@@ -58,22 +58,8 @@ sequenceDiagram
                 return;
             }
             final StringBuilder markdownBuilder = new StringBuilder();
-            markdownBuilder.append("# Package ").append(packageName).append("\n");
-
-            createClassStream(javaItems, packageName).forEach(javaClass -> {
-                markdownBuilder.append("## Class ").append(javaClass.getSimpleName()).append("\n");
-
-                createMethodFilter(javaItems, javaClass).forEach(javaMethod -> {
-                    methodCodeListingJava(markdownBuilder, javaMethod);
-                    generateMarkdownContentForMethod("Concepts", PRODUCT_MANAGER + "As an product manager writing docs list any business concepts or domain objects found in this code", markdownBuilder, javaClass, javaMethod);
-                });
+            markdownBuilder.append("# Package ").append(packageName).append(" createClassStream(javaItems, packageName).forEach(javaClass -> { markdownBuilder.append(\"## Class \").append(javaClass.getSimpleName()).append(\" createMethodFilter(javaItems, javaClass).forEach(javaMethod -> { methodCodeListingJava(markdownBuilder, javaMethod); generateMarkdownContentForMethod(\"Concepts\", PRODUCT_MANAGER + \"As an product manager writing docs list any business concepts or domain objects found in this code\", markdownBuilder, javaClass, javaMethod); }); }); try { Files.write(markdownFileForPackage.toPath(), markdownBuilder.toString().getBytes(StandardCharsets.UTF_8)); } catch (IOException e) { throw new RuntimeException(e); } });")
             });
-
-            try {
-                Files.write(markdownFileForPackage.toPath(), markdownBuilder.toString().getBytes(StandardCharsets.UTF_8));
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
         });
 
         DocGenerator-->>Map: void
