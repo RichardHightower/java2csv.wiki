@@ -1,19 +1,29 @@
 sequenceDiagram
     participant DocGenerator
     participant String
+    participant StringBuilder
+    participant boolean
+    participant String[]
+    participant boolean
 
-    Note right of DocGenerator: extractSequenceDiagram(String mermaidCode)
-    DocGenerator->>String: Replace mermaidCode strings
-    Note right of DocGenerator: Split mermaidCode string
-    loop Loop through each line
-        alt Check if the line starts with "sequenceDiagram"
-            DocGenerator->>DocGenerator: Set foundStart to true
-            DocGenerator->>DocGenerator: Append line to extractedCode
-        else Check if foundStart is true
-            alt Check if the line is not empty and starts with a space character
-                DocGenerator->>DocGenerator: Append line to extractedCode
-            else Append an empty line to extractedCode
+    Note over DocGenerator: extractSequenceDiagram(String mermaidCode)
+
+    DocGenerator->String: replace("mermaid\n", "")
+    String->String: replace("", "")
+    String->String[]: split("\n")
+    boolean->boolean: foundStart = false
+
+    loop For each line in lines
+        alt If line starts with "sequenceDiagram"
+            boolean->boolean: foundStart = true
+            DocGenerator->StringBuilder: append(line + "\n")
+        else If foundStart is true
+            alt If line is not empty and first character is a space
+                DocGenerator->StringBuilder: append(line + "\n")
+            else
+                DocGenerator->StringBuilder: append("\n")
             end
         end
     end
-    DocGenerator->>DocGenerator: Trim and return extractedCode
+
+    stringBuilder-->DocGenerator: toString().trim()

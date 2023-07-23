@@ -1,11 +1,11 @@
 sequenceDiagram
     title Sequence Diagram for parseFile method
 
-    participant "DocGenerator" as DocGen
-    participant "File" as F
-    participant "List<JavaItem>" as JI
-    participant "ClassVisitor" as CV
-    participant "Exception" as E
+    participant DocGen as DocGenerator
+    participant F  as File
+    participant  JI as List~JavaItem~
+    participant  CV as ClassVisitor
+    participant  E as Exception
 
     Note over DocGen: Create DocGenerator instance
     activate DocGen

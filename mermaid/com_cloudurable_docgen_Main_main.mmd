@@ -1,42 +1,34 @@
 sequenceDiagram
-    participant Main
-    participant ExecutorService
-    participant DocGenerator
-    participant CountDownLatch
-    participant Executors
-    
-    Main->ExecutorService: Create newCachedThreadPool()
-    Main->>DocGenerator: Call genDesignDoc()
-    ExecutorService->>CountDownLatch: Submit task1
-    Main->>DocGenerator: Call genImprovements()
-    ExecutorService->>CountDownLatch: Submit task2
-    Main->>DocGenerator: Call generateMissingJavaDoc()
-    ExecutorService->>CountDownLatch: Submit task3
-    CountDownLatch-->>ExecutorService: Wait for tasks to complete
-    Main->>DocGenerator: Call genImageIfMissing()
-    ExecutorService-->>Main: Shutdown
-    Main-->>Main: Catch and print Exception if any
-    
-    Note over Main, CountDownLatch: 3 tasks are submitted
-    
-    alt Task1 completed successfully
-        DocGenerator->>Main: Notify task1 completion
-    else Task1 failed
-        DocGenerator->>Main: Notify task1 failure
-    end
-    
-    alt Task2 completed successfully
-        DocGenerator->>Main: Notify task2 completion
-    else Task2 failed
-        DocGenerator->>Main: Notify task2 failure
-    end
-    
-    alt Task3 completed successfully
-        DocGenerator->>Main: Notify task3 completion
-    else Task3 failed
-        DocGenerator->>Main: Notify task3 failure
-    end
-    
-    Main->Main: Handle completion notifications and print any failure exceptions
-    
-    title UML Sequence Diagram for Main method
+  participant Main
+  participant ExecutorService
+  participant DocGenerator
+  
+  Note right of Main: A note
+  
+  Main->ExecutorService: Creating executor service
+  
+  ExecutorService->>DocGenerator: Submit task 1
+  
+  ExecutorService->>DocGenerator: Submit task 2
+  
+  ExecutorService->>DocGenerator: Submit task 3
+  
+  ExecutorService-->>Main: CountDownLatch.countDown()
+  
+  Main->>DocGenerator: Generating design document
+  
+  Main->>DocGenerator: Generating improvements document
+  
+  Main->>DocGenerator: Generating missing javadocs
+  
+  Main-->>ExecutorService: CountDownLatch.await()
+  
+  Main->DocGenerator: Generate images if missing
+  
+  ExecutorService-->>Main: Shutting down executor service
+  
+  Note left of Main: Exception handling
+  
+  Main-->>Main: Print stack trace
+  
+  Note right of Main: End of main method

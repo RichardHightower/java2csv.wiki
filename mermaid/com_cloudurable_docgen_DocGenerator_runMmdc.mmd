@@ -1,49 +1,31 @@
 sequenceDiagram
-    participant DocGenerator
-    participant Runtime
-    participant ExecutorService
-    participant Process
-    participant CountDownLatch
-    participant BufferedReader
-    participant InputStreamReader
-
-    Note right of DocGenerator: A Java class
-    
-    DocGenerator->>Runtime: Runtime.exec(command)
-    ExecutorService->>Runtime: submit(task)
-    Runtime->>Process: exec(command)
-    Process-->>DocGenerator: process reference
-    ExecutorService->>CountDownLatch: countdown()
-    ExecutorService->>BufferedReader: BufferedReader(reader)
-    BufferedReader->>InputStreamReader: InputStreamReader(stream)
-    InputStreamReader->>BufferedReader: BufferedReader(reader)
-    BufferedReader-->>DocGenerator: reader reference
-    
-    loop Read input stream
-        BufferedReader->>BufferedReader: readLine()
-        BufferedReader-->>DocGenerator: line
-        DocGenerator->>StringBuilder: append(line)
+    title runMmdc
+    participant "DocGenerator" as DG
+    participant "Process" as P
+    participant "ExecutorService" as ES
+    participant "CountDownLatch" as CDL
+    participant "Result" as R
+    DG->>ES: Submit tasks
+    loop Read Output
+        DG->>P: Read input stream
+        P-->>DG: Output line
+        DG->>ES: Update outputRef
     end
-
-    loop Read error stream
-        BufferedReader->>BufferedReader: readLine()
-        BufferedReader-->>DocGenerator: line
-        DocGenerator->>StringBuilder: append(line)
+    loop Read Error
+        DG->>P: Read error stream
+        P-->>DG: Error line
+        DG->>ES: Update errorRef
     end
-
-    ExecutorService-->>DocGenerator: exitCode
-    ExecutorService-->>DocGenerator: outputRef
-    ExecutorService-->>DocGenerator: errorRef
-    ExecutorService->>CountDownLatch: countdown()
-    
-    CountDownLatch-->>DocGenerator: await()
-    
-    alt Result is ready
-        ExecutorService->>ExecutorService: shutdown()
-        DocGenerator->>Result: Result(exitCode, output, error, exception, true)
-    else Result is not ready
-        ExecutorService->>ExecutorService: shutdown()
-        DocGenerator->>Result: Result(exitCode, output, error, exception, false)
+    DG->>P: Wait for process
+    P-->>DG: Exit code
+    CDL-->DG: Await latch
+    alt Latch Timeout
+        ES->>R: Shutdown executorService
+        DG->>R: Return failure result
+    else Latch Success
+        ES->>R: Shutdown executorService
+        DG->>R: Return success result
     end
-    
-    Note right of DocGenerator: The UML sequence diagram represents the control flow of the runMmdc method in the DocGenerator class, showing the interactions between different participants.
+    alt Exception
+        DG-->>R: Return exception result
+    end
