@@ -14,15 +14,17 @@ sequenceDiagram
 
     Note over DocGenerator: Create scanDirectory method
 
-    DocGenerator->>File: directoryPath (File directoryPath)
+    Note over DocGenerator: Call directoryPath(File directoryPath)
+
+    DocGenerator->>File: directoryPath
     activate File
 
     Note over DocGenerator, File: Initialize javaItems = new ArrayList<>(32)
 
-    DocGenerator->>ArrayList: javaItems (javaItems)
+    DocGenerator->>ArrayList: javaItems
     activate ArrayList
 
-    DocGenerator->>Stream: walk (Files.walk(directoryPath.toPath()))
+    DocGenerator->>Stream: walk(Files.walk(directoryPath.toPath()))
     activate Stream
 
     Stream->>Path: Convert directoryPath to Path
@@ -52,16 +54,17 @@ sequenceDiagram
     Stream->>Path: Return filtered .java files as Path
     activate Path
 
-    Path->>File: Convert Path to File
+    Path-->>File: Convert Path to File
+    deactivate Path
     activate File
 
-    DocGenerator->>JavaItem: parseFile(p.toFile(), javaItems)
+    File->>JavaItem: parseFile(p.toFile(), javaItems)
     activate JavaItem
 
     JavaItem-->>DocGenerator: Return parsed java item to javaItems
     deactivate JavaItem
 
-    File-->>Path: Return parsed java item to javaItems
+    File-->>Stream: Return parsed java item to javaItems
     deactivate File
 
     Path-->>Stream: Return parsed java item to javaItems

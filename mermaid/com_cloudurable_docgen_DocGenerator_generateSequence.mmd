@@ -5,8 +5,8 @@ sequenceDiagram
     participant MarkdownBuilder as "Markdown Builder"
     participant System as "System"
     participant searchNewsFunc as "Search News Function"
-    
-    Note right of DocGenerator: A note
+
+    Note over DocGenerator: A note
     
     DocGenerator->>FileUtils: writeFile
     DocGenerator->>Result: runMmdc
