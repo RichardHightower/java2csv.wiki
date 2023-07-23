@@ -1,0 +1,22 @@
+sequenceDiagram
+    title UML Sequence Diagram for scanDirectory Method in com.cloudurable.docgen.DocGenerator
+
+    participant DocGenerator
+
+    participant File
+    participant ArrayList
+    participant Stream
+    participant Path
+    participant Files
+    participant JavaItem
+
+    DocGenerator->>File: scanDirectory(File directory)
+    loop For each path in directory
+        DocGenerator->>Files: walk(directory)
+        Stream->>Path: forEach(Path p)
+        alt Path is a regular file and has .java extension
+            Path-->>DocGenerator: parseFile(File file, ArrayList<JavaItem> javaItems)
+            DocGenerator-->>JavaItem: create JavaItem object
+        end
+    end
+    DocGenerator-->>ArrayList: return javaItems

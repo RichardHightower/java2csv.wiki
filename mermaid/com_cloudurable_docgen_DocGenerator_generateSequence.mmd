@@ -1,0 +1,43 @@
+sequenceDiagram
+    title generateSequence Step by Step
+
+    participant DG as "com.cloudurable.docgen.DocGenerator"
+    participant FU as "com.cloudurable.docgen.FileUtils"
+    participant C as "com.cloudurable.docgen.Chat"
+
+    DG->>+C: chat(methodInstruction + error, "output should be in mermaid format")
+    C-->>-DG: mermaidContent
+
+    alt mermaidContent is not null and not empty
+        DG->>FU: writeFile(mermaidMethodFile, extracted sequence diagram content)
+        FU-->>DG: success
+
+        alt result.result is not equal to 0 or result.exception is not null
+            DG->>DG: setError(formatted error message)
+            Note over DG: Presence of errors in generated mermaid content
+            DG-->>DG: break
+        else
+            DG->>DG: break
+        end
+    else
+        DG-->>-DG: continue next iteration
+    end
+
+    alt pngMethodFile exists
+        alt inlineMermaid is false
+            DG-->>-DG: markdownBuilder.append(image tag with sequence diagram file path)
+        else
+            DG->>DG: markdownBuilder.append(code fence with language "mermaid" and extracted sequence diagram content)
+        end
+    else
+        DG->>DG: return empty string
+    end
+
+    Note right of DG: Return string representation of markdownBuilder
+
+    alt exception occurs during execution
+        DG-->>-DG: print stack trace
+        DG->>DG: return empty string
+    else
+        DG-->>-DG: return empty string
+    end

@@ -1,0 +1,112 @@
+sequenceDiagram
+    participant DocGenerator
+    participant File
+    participant JavaItem
+    participant StringBuilder
+    participant String
+    participant File
+    participant images
+    participant JavaItem
+    participant JavaItem
+    participant String
+    participant File
+    participant File
+    participant String
+    participant generateSequence
+
+    DocGenerator->File: mermaid
+    File->File: mermaidSeqForMethod
+    File->JavaItem: javaClass
+    File->JavaItem: javaMethod
+    File->String: stepByStep
+    File->String: imageForMethod
+    File->String: mermaidSeqForMethod
+    File->String: imageForMethod
+    File->String: mermaidSeqForMethod
+    File->String: imageForMethod
+    File->String: baseMermaidInstruction
+    File->String: methodInstruction
+    File->String: result
+    File->String: imageForMethod
+    File->StringBuilder: markdownBuilder
+    File->String: mermaidMethodFile
+    File->File: mermaid
+    File->File: pngMethodFile
+    File->File: images
+    File->String: imageForMethod
+    File->String: mermaidSeqForMethod
+    File->File: mermaid
+    File->File: pngMethodFile
+    File->String: imageForMethod
+    File->StringBuilder: markdownBuilder
+    File->File: mermaidMethodFile
+    File->File: pngMethodFile
+    File->String: methodInstruction
+    File->String: result
+    File->String: baseMermaidInstruction
+    File->JavaItem: javaMethod
+    File->StringBuilder: markdownBuilder
+    File->File: mermaidMethodFile
+    File->File: pngMethodFile
+    File->String: methodInstruction
+    File->String: result
+    File->String: baseMermaidInstruction
+    File->String: javaMethod.getSimpleName()
+    File->JavaItem: javaClass
+    File->JavaItem: javaMethod
+    File->String: javaClass.getName()
+    File->JavaItem: javaMethod
+    File->JavaItem: javaMethod.getName()
+    File->JavaItem: methodInstruction
+    File->String: baseMermaidInstruction
+    File->String: javaMethod.getSimpleName()
+    File->JavaItem: javaClass
+    File->JavaItem: javaMethod
+    File->String: javaClass.getName()
+    File->JavaItem: javaMethod
+    File->JavaItem: javaMethod.getName()
+    File->JavaItem: javaMethod.getBody()
+    File->String: baseMermaidInstruction
+    File->String: javaMethod.getSimpleName()
+    File->JavaItem: javaClass
+    File->JavaItem: javaMethod
+    File->String: javaClass.getName()
+    File->String: stepByStep
+    File->String: baseMermaidInstruction
+    File->String: javaMethod.getSimpleName()
+    File->JavaItem: javaClass
+    File->JavaItem: javaMethod
+    File->String: javaClass.getName()
+    File->JavaItem: javaMethod
+    File->JavaItem: javaMethod.getSimpleName()
+    File->JavaItem: javaClass.getName()
+    File->JavaItem: javaMethod
+    File->JavaItem: javaMethod.getSimpleName()
+    File->JavaItem: javaClass.getName()
+    File->JavaItem: generateSequence
+    File->String: imageForMethod
+    File->StringBuilder: markdownBuilder
+    File->File: mermaidMethodFile
+    File->File: pngMethodFile
+    File->String: methodInstruction
+
+    Note right of DocGenerator: A note
+    DocGenerator->>File: Synchronous message
+    File-->DocGenerator: Asynchronous message
+    File->>JavaItem: Response message
+    JavaItem-->>File: Asynchronous response message
+    Note left of JavaItem: Another note
+
+    loop Loop example
+        alt Alternative example
+            DocGenerator->>File: Option 1
+        else Option 2
+            break when the booking process fails
+                File-->JavaItem: show failure
+            end
+        end
+        DocGenerator->>File: Loop message
+    end
+
+    title Sequence diagram example
+    File->DocGenerator: A very long message that needs to be broken

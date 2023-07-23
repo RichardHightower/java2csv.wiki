@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant ClassVisitor
+    participant String
+    participant Matcher
+    participant String[]
+    
+    Note right of ClassVisitor: extractJavaDoc\nStep by Step
+    
+    ClassVisitor->Matcher: Create matcher using JAVA_DOC_REGEX
+    Matcher->String: Apply pattern to code
+    String-->Matcher: Code
+    Matcher->Matcher: Find a match in code
+    alt Match found
+        Matcher-->String: Javadoc
+        Matcher->String: Get methodCode
+        
+        String-->String[]: Return Javadoc, methodCode
+        
+    else Match not found
+        Matcher-->String: No match
+        String-->String: Empty javadoc
+        String-->String[]: Return javadoc, code
+    
+    end

@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant DocGenerator
+    participant JavaItem
+    participant List
+
+    Note right of DocGenerator: Generate\nShort Description\nFor Class 
+    DocGenerator->>List: getJavaMethodsForClass(javaClass, javaItems)
+    List-->>DocGenerator: methods
+    DocGenerator->>List: getFieldsForClass(javaClass, javaItems)
+    List-->>DocGenerator: fields
+    DocGenerator-->JavaItem: getDefinition()
+    JavaItem-->DocGenerator: javaClassDefinition
+    DocGenerator-->JavaItem: getJavadoc()
+    JavaItem-->DocGenerator: javaClassJavadoc
+    DocGenerator-->DocGenerator: String.format("As an software engineer...", ...)
+    DocGenerator->>DocGenerator: chat(directive, "output should be in markdown format")
+    DocGenerator->>DocGenerator: output
+    Note over DocGenerator: Check if\noutput is null
+    DocGenerator-->>DocGenerator: return output
+    Note right of DocGenerator: Exception Handler
+    Note over DocGenerator: Print stack trace
+    DocGenerator-->>DocGenerator: return ""
+
+    Note left of DocGenerator: Method body

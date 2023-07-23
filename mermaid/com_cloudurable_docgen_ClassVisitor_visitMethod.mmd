@@ -1,0 +1,57 @@
+sequenceDiagram
+    title UML Sequence Diagram for visitMethod Method
+
+    participant ClassVisitor
+    participant parent as JavaItem
+    participant method as MethodDeclaration
+    participant JavaItem
+
+    ClassVisitor->>method: visitMethod(parent, method)
+    activate method
+
+    method->>method: getModifiers()
+    activate method
+    method-->>method: modifiers
+    deactivate method
+
+    method->>method: getType()
+    activate method
+    method-->>method: type
+    deactivate method
+
+    method->>method: getParameters()
+    activate method
+    method-->>method: parameters
+    deactivate method
+
+    method->>method: getAnnotations()
+    activate method
+    method-->>method: annotations
+    deactivate method
+
+    method->>method: getBodyDefinition(method, 500)
+    activate method
+    method-->>method: body definition
+    deactivate method
+
+    method->>JavaItem: create new JavaItem()
+    activate JavaItem
+    JavaItem-->>method: JavaItem object
+    deactivate JavaItem
+
+    Note right of method: Retrieve modifiers, type, parameters, and annotations
+
+    method-->>ClassVisitor: add JavaItem to javaItems list
+
+    Note over ClassVisitor: Loop over each method
+
+    Note over ClassVisitor: Show JavaItem for each method
+
+    ClassVisitor->>ClassVisitor: print item
+
+    ClassVisitor->>JavaItem: create new JavaItem object
+    activate JavaItem
+
+    Note over ClassVisitor: Add JavaItem to javaItems list
+
+    Note right of ClassVisitor: Return javaItems list

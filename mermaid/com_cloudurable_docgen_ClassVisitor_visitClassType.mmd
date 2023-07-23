@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant ClassVisitor
+    participant JavaItem
+    participant ClassOrInterfaceDeclaration
+    participant String
+    participant StringBuilder
+
+    ClassVisitor->>String: visitClassType(packageName, importBody, parent, cls)
+    String->>String: extractJavaDoc(getBodyDefinition(cls, 200))
+    String-->>ClassVisitor: parts[0]
+    String-->JavaItem: parts[1]
+    ClassOrInterfaceDeclaration-->JavaItem: getNameAsString()
+    JavaItem->>JavaItem: JavaItem.builder()...
+    JavaItem-->>JavaItem: parent
+    JavaItem-->>JavaItem: body
+    JavaItem-->>ClassVisitor: javaItems.add(javaItem)

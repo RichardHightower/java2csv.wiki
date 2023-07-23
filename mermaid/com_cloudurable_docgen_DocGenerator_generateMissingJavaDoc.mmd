@@ -1,0 +1,129 @@
+sequenceDiagram
+    title generateMissingJavaDoc Step by Step
+
+    participant "DocGenerator" as DG
+    participant "JavaItem" as JI
+    participant "JavaClass" as JC
+    participant "JavaMethod" as JM
+    participant "StringBuilder" as SB
+
+    Note right of DG: A note
+
+    activate DG
+    DG->>DG: Create output directory if not exists
+    deactivate DG
+
+    activate DG
+    DG->>+JI: Get canonical file path
+    activate JI
+    DG-->>-JI: Canonical file path
+    deactivate JI
+    deactivate DG
+
+    activate DG
+    DG->>DG: Check if input directory exists and is a directory
+    deactivate DG
+
+    opt Input directory exists and is a directory
+        activate JI
+        DG-->>-JI: Retrieve list of JavaItems
+        deactivate JI
+
+        alt JavaItems found
+            loop For each JavaItem
+                activate JI
+                JI-->>-JC: Map class definitions to package names
+                deactivate JI
+
+                alt Existing JavaDoc documentation is blank or null
+                    activate JC
+                    JC-->>-JM: Generate new JavaDoc documentation
+                    deactivate JC
+                else Existing JavaDoc documentation is not blank or null
+                    activate JC
+                    JC-->>-JM: Retrieve existing JavaDoc documentation for class
+                    deactivate JC
+                end
+
+                activate SB
+                SB-->>-JI: Append JavaDoc documentation for class to StringBuilder
+                deactivate SB
+
+                activate JC
+                JC->>JC: Check if class has JavaMethods
+                deactivate JC
+
+                alt Class has JavaMethods
+                    loop For each JavaMethod
+                        activate JM
+                        JC-->>-JM: Generate JavaDoc documentation for method
+                        deactivate JM
+                        activate SB
+                        SB-->>-JC: Append JavaDoc documentation for method to StringBuilder
+                        deactivate SB
+                    end
+                end
+            end
+
+            loop For each package in classNameByPackage
+                activate JI
+                DG-->>-JI: Construct markdown file name based on package name
+                deactivate JI
+
+                activate DG
+                DG-->>-JI: Check if markdown file exists in output directory
+                deactivate JI
+
+                alt Markdown file already exists
+                    activate DG
+                    DG->>+DG: Skip package and move to next one
+                    deactivate DG
+                else Markdown file does not exist
+                    activate JI
+                    SB-->>-DG: Append package name as markdown heading to StringBuilder
+                    deactivate JI
+
+                    activate JC
+                    JI->>+JC: Get JavaClass from package
+                    deactivate JC
+
+                    alt Existing JavaDoc documentation is blank or null
+                        activate JC
+                        JC-->>-JM: Generate new JavaDoc documentation
+                        deactivate JC
+                    else Existing JavaDoc documentation is not blank or null
+                        activate JC
+                        JC-->>-JM: Retrieve existing JavaDoc documentation for class
+                        deactivate JC
+                    end
+
+                    activate SB
+                    SB-->>-JC: Append JavaDoc documentation for class to StringBuilder
+                    deactivate SB
+
+                    activate JC
+                    JC->>JC: Check if class has JavaMethods
+                    deactivate JC
+
+                    alt Class has JavaMethods
+                        loop For each JavaMethod
+                            activate JM
+                            JC-->>-JM: Generate JavaDoc documentation for method
+                            deactivate JM
+                            activate SB
+                            SB-->>-JC: Append JavaDoc documentation for method to StringBuilder
+                            deactivate SB
+                        end
+                    end
+
+                    activate DG
+                    DG->>+DG: Write StringBuilder contents to markdown file
+                    deactivate DG
+                end
+            end
+        else No JavaItems found
+            activate DG
+            DG->>DG: Throw IllegalStateException with error message
+            deactivate DG
+        end
+    end

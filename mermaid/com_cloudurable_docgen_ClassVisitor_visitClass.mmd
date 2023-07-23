@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant ClassVisitor
+    participant JavaItem
+    participant ClassOrInterfaceDeclaration
+    participant JavaItemType
+    participant String
+    participant String[]
+
+    ClassVisitor->>ClassVisitor: visitClass(String packageName, String importBody, ClassOrInterfaceDeclaration cls)
+    ClassVisitor-->JavaItem: javaItem = JavaItem.builder()...
+    loop Iterate over child nodes
+        ClassVisitor->>ClassVisitor: visitClassType(packageName, importBody, javaItem, (ClassOrInterfaceDeclaration) clsInner)
+    end
+      
+    ClassVisitor->>JavaItem: javaItems.add(javaItem)
+    loop Iterate over methods
+        ClassVisitor->>ClassVisitor: visitMethod(javaItem, method)
+    end
+
+    loop Iterate over fields
+        ClassVisitor->>ClassVisitor: visitField(javaItem, field)
+    end

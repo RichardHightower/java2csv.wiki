@@ -1,0 +1,31 @@
+sequenceDiagram
+    participant DocGenerator
+    participant OpenAIClient
+    participant ChatRequest
+    participant Message
+
+    DocGenerator->OpenAIClient: Create client
+    Note right of DocGenerator: Initialize OpenAIClient with API key
+    Note right of DocGenerator: Replace newlines and tabs in system and input strings
+    DocGenerator->ChatRequest: Create chat request
+    ChatRequest->Message: Add system message
+    Message->Role: Set role as SYSTEM
+    Message->Role: Set content as modified system string
+    ChatRequest->Message: Add user message
+    Message->Role: Set role as USER
+    Message->Role: Set content as modified input string
+    DocGenerator->OpenAIClient: Call chatAsync method with chat request
+    OpenAIClient->ChatRequest: Process chat request
+    ChatRequest->OpenAIClient: Return CompletableFuture<String>
+    OpenAIClient->Chat: Apply chat method on chat request
+    Chat-->DocGenerator: Return CompletableFuture<Chat>
+    DocGenerator->Chat: Check if response is present
+    Chat->Response: Get response
+    Response->Choices: Get choices
+    Choices->Message: Get message
+    Message->Content: Get content
+    Content->DocGenerator: Return output string
+    DocGenerator->Chat: If response is not present
+    Chat->DocGenerator: Get status code and message
+    DocGenerator->System: Print error message
+    System-->DocGenerator: Throw exception

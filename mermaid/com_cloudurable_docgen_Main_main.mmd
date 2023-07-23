@@ -1,0 +1,34 @@
+sequenceDiagram
+    participant Main
+    participant ExecutorService
+    participant DocGenerator
+    participant CountDownLatch
+    participant IOException
+    participant Exception
+    participant TimeUnit
+
+    Main->ExecutorService: Create newCachedThreadPool
+    ExecutorService->>DocGenerator: Submit task 1
+    ExecutorService->>DocGenerator: Submit task 2
+    ExecutorService->>DocGenerator: Submit task 3
+    ExecutorService->>CountDownLatch: Await for completion
+    CountDownLatch->>TimeUnit: Await for 5 hours
+    DocGenerator->IOException: Handle IOException
+    DocGenerator->Exception: Handle Exception
+    CountDownLatch-->>Main: Decrease count
+    CountDownLatch-->>Main: Decrease count
+    CountDownLatch-->>Main: Decrease count
+    CountDownLatch-->>ExecutorService: Count down
+    DocGenerator->>DocGenerator: Generate image if missing
+    Main-->>IOException: Handle Exception
+    Main-->>Exception: Handle Exception
+
+    Note right of Main: Create ExecutorService\nand CountDownLatch
+    Note over DocGenerator: Task 1\n(genDesignDoc)
+    Note over DocGenerator: Task 2\n(genImprovements)
+    Note over DocGenerator: Task 3\n(generateMissingJavaDoc)
+    Note left of CountDownLatch: Decrease count\non completion
+    Note over DocGenerator: Handle\nIOException
+    Note over DocGenerator: Handle\nException
+    Note over Main: Handle\nIOException
+    Note over Main: Handle\nException

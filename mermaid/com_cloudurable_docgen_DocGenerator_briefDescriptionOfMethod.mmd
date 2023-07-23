@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant Writer
+    participant JavaItem
+    participant JavaMethod
+    participant MarkdownBuilder
+    participant chat
+    participant output
+
+    Writer->>JavaItem: createJavaItem(javaClass, javaMethod)
+    Writer->>JavaMethod: getSimpleName()
+    Writer->>JavaMethod: getName()
+    Writer->>JavaClass: getName()
+    Writer->>JavaMethod: getBody()
+    Writer->>String: format(...)
+    Writer->>chat: chat(...)
+    chat-->>output: get()
+    Writer->>output: isBlank()
+    Writer->>MarkdownBuilder: append(...)
+    Writer->>MarkdownBuilder: append(...)
+    Writer->>MarkdownBuilder: append(...)
+    Writer->>MarkdownBuilder: append(...)
+    Writer->>MarkdownBuilder: toString()
+    Note over Writer: Handle exception
+    Writer-->>JavaMethod: ""

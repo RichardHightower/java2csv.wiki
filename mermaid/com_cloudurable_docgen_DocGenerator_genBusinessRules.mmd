@@ -1,0 +1,107 @@
+sequenceDiagram
+    participant DocGenerator
+    participant File
+    participant FileVisitor
+    participant JavaItem
+    participant Map
+    participant List
+    participant StringBuilder
+    participant Files
+    participant IllegalStateException
+
+    Note right of DocGenerator: Process genBusinessRules()
+
+    activate DocGenerator
+    DocGenerator->>File: Create outputDir
+    activate File
+    File->>File: Create parentDir
+    activate File
+    File-->DocGenerator: outputDir
+    deactivate File
+    Note over DocGenerator: Create outputDir
+
+    DocGenerator->>File: Create directory file
+    activate File
+    File-->File: Create file
+    File-->DocGenerator: dir
+    deactivate File
+    activate File
+    DocGenerator->>File: Check if directory exists
+    File-->File: Check if file exists
+    File-->DocGenerator: exists
+    DocGenerator->>File: Check if directory is a directory
+    File-->File: Check if file is a directory
+    File-->DocGenerator: isDirectory
+    deactivate File
+
+    Note left of DocGenerator: Another note
+
+    alt Directory exists and is a directory
+        activate DocGenerator
+        DocGenerator->>DocGenerator: Generate all
+        Note over DocGenerator: Generate all output to outputDir
+
+        activate DocGenerator
+        DocGenerator->>DocGenerator: Scan directory
+        activate FileVisitor
+        DocGenerator->>FileVisitor: Get canonical file
+        FileVisitor-->DocGenerator: dir
+        deactivate FileVisitor
+        DocGenerator-->DocGenerator: List of JavaItems
+        activate Map
+        activate List
+        DocGenerator->>Map: Map package to class definitions
+        activate JavaItem
+        Map-->JavaItem: scanDirectory
+        JavaItem-->Map: javaItems
+        deactivate JavaItem
+        Map-->>DocGenerator: classNameByPackage
+        deactivate List
+        deactivate Map
+
+        Note over DocGenerator: Iterate over classNameByPackage
+        loop for each entry in classNameByPackage
+            activate DocGenerator
+            DocGenerator-->>String: packageName
+            activate String
+            String->>String: Replace "."
+            String-->>DocGenerator: packageName
+            deactivate String
+            DocGenerator-->>String: markdownForPackage
+            activate File
+            String->>File: Create markdown file
+            File-->>DocGenerator: markdownFileForPackage
+            deactivate File
+            DocGenerator->>File: Check if markdown file exists
+            File-->>DocGenerator: exists
+            activate StringBuilder
+            DocGenerator->>StringBuilder: markdownBuilder
+            activate DocGenerator
+            DocGenerator->>StringBuilder: Append package header
+            activate FileVisitor
+            DocGenerator->>FileVisitor: Create class stream
+            activate DocGenerator
+            DocGenerator->>StringBuilder: Append class header
+            activate FileVisitor
+            DocGenerator->>FileVisitor: Create method filter
+            activate DocGenerator
+            DocGenerator->>StringBuilder: Append method code listing
+            activate DocGenerator
+            DocGenerator->>StringBuilder: Generate markdown content for method
+            activate Files
+            Files-->>DocGenerator: Write markdown file
+            deactivate Files
+            deactivate DocGenerator
+        end
+
+        deactivate DocGenerator
+    else Directory does not exist or is not a directory
+        activate DocGenerator
+        DocGenerator->>IllegalStateException: Throw exception
+        activate IllegalStateException
+        IllegalStateException-->>DocGenerator: Exception message
+        deactivate IllegalStateException
+        deactivate DocGenerator
+    end
+    deactivate DocGenerator
+    Note over DocGenerator: End of method

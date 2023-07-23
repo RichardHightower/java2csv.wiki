@@ -1,0 +1,39 @@
+sequenceDiagram
+    title generateJavaDocAll() - UML Sequence Diagram
+    
+    participant DocGenerator
+    participant Arrays
+    participant Files
+    participant File
+    participant StandardCharsets
+    participant IOException
+    participant RuntimeException
+    participant Collectors
+    
+    Note right of DocGenerator: Class com.cloudurable.docgen.DocGenerator
+    
+    activate DocGenerator
+    
+    Note over DocGenerator: input parameter - outputDir
+    
+    DocGenerator->Arrays: listFiles((dir1, name) -> name.endsWith(".md"))
+    Arrays-->DocGenerator: File array
+    
+    loop for each file
+        DocGenerator->File: toPath()
+        File-->DocGenerator: Path object
+        
+        DocGenerator->Files: readString(Path)
+        Files-->DocGenerator: file content as String
+        
+        Note over DocGenerator: Add file content to all
+        
+    end
+    
+    DocGenerator->Collectors: joining()
+    Collectors-->DocGenerator: String of all file content
+    
+    DocGenerator->Files: write(Path, bytes)
+    Files-->DocGenerator: Void
+    
+    deactivate DocGenerator

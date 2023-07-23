@@ -1,0 +1,48 @@
+sequenceDiagram
+    title UML Sequence Diagram for visit method in com.cloudurable.docgen.ClassVisitor
+
+    participant ClassVisitor
+    participant compilationUnit
+    participant cls
+    participant Void
+    participant NodeWithName
+    participant Node
+    participant Collectors
+
+    ClassVisitor->>compilationUnit: getPackageDeclaration
+    Note right of compilationUnit: returns Optional
+    alt No Package Declaration
+        compilationUnit->>ClassVisitor: orElse("")
+    else Package Declaration
+        compilationUnit->>ClassVisitor: map(NodeWithName::getNameAsString)
+    end
+
+    ClassVisitor->>compilationUnit: getImports
+    Note right of compilationUnit: returns Stream
+    alt No Imports
+        compilationUnit->>ClassVisitor: map(Node::toString).collect(Collectors.joining("\n"))
+    else With Imports
+        compilationUnit->>ClassVisitor: map(Node::toString).collect(Collectors.joining("\n"))
+    end
+
+    ClassVisitor->>cls: isInnerClass
+    Note right of cls: returns boolean
+    alt Not Inner Class
+        cls->>ClassVisitor: false
+    else Inner Class
+        cls->>ClassVisitor: true
+    end
+
+    ClassVisitor->>cls: isStatic
+    Note right of cls: returns boolean
+    alt Not Static
+        cls->>ClassVisitor: false
+    else Static
+        cls->>ClassVisitor: true
+    end
+
+    ClassVisitor->>this: visitClass(packageDeclaration, imports, cls)
+    Note right of this: Calls visitClass method
+
+    this->>super: visit(cls, arg)
+    Note right of super: Calls superclass's visit method

@@ -1,0 +1,57 @@
+sequenceDiagram
+    Title: generateJavaDocForClass sequence diagram
+    
+    participant A as DocGenerator
+    participant B as JavaItem
+    participant C as StringBuilder
+    participant D as List<JavaItem>
+    participant E as JavaItem
+    participant F as String
+
+    Note right of A: A note
+
+    A->>D: getJavaMethodsForClass(javaClass, javaItems)
+    activate D
+    D->>B: JavaItem
+    activate B
+    B-->>D: List<JavaMethod>
+    deactivate B
+    D-->>A: List<JavaMethod>
+    deactivate D
+
+    A->>D: getFieldsForClass(javaClass, javaItems)
+    activate D
+    D->>B: JavaItem
+    activate B
+    B-->>D: List<JavaField>
+    deactivate B
+    D-->>A: List<JavaField>
+    deactivate D
+
+    A->>C: append("## CLASS JAVADOCS " + javaClass.getSimpleName()).append("
+
+    activate C
+    C-->>A: StringBuilder
+
+    A->>C: append("
+
+    C-->>A: StringBuilder
+
+    Note over A: Try-Catch Block
+
+    alt JavaDoc generation successful
+        A->>C: append("...
+
+        activate C
+        C-->>A: StringBuilder
+    else JavaDoc generation failed
+        A-->>F: Exception e
+        activate F
+        F-->>A: StringBuilder
+        deactivate F
+    end
+
+    A->>A: return classJavadocTmp
+    activate A
+    A-->>A: String
+    deactivate A

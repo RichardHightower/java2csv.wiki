@@ -1,0 +1,33 @@
+sequenceDiagram
+    participant com.cloudurable.docgen.DocGenerator
+    participant StringBuilder
+    participant JavaItem
+    participant javaClass
+    participant javaMethod
+    
+    Note right of StringBuilder: A StringBuilder object
+    Note right of JavaItem: A JavaItem object
+    Note right of javaClass: A javaClass object
+    Note right of javaMethod: A javaMethod object
+    
+    com.cloudurable.docgen.DocGenerator-->StringBuilder: generateMethodJavaDoc()
+    StringBuilder->JavaItem: getJavadoc()
+    alt Javadoc is null or blank
+        StringBuilder-->StringBuilder: append("## METHOD JAVADOC " + javaMethod.getDefinition())
+        StringBuilder->>javaMethod: getDefinition()
+        javaMethod-->StringBuilder: return definition
+        StringBuilder-->StringBuilder: append("\n")
+        StringBuilder-->com.cloudurable.docgen.DocGenerator: chat()
+        StringBuilder->>com.cloudurable.docgen.DocGenerator: String.format(...)
+    else Javadoc is not null or blank
+        StringBuilder-->StringBuilder: append("### ").append(javaMethod.getSimpleName())
+        StringBuilder-->StringBuilder: append("\n")
+        StringBuilder-->com.cloudurable.docgen.DocGenerator: chat()
+        StringBuilder->>com.cloudurable.docgen.DocGenerator: String.format(...)
+    end
+    com.cloudurable.docgen.DocGenerator-->StringBuilder: append("
+
+    com.cloudurable.docgen.DocGenerator-->StringBuilder: append("java\n").append(output).append("\n\n")
+    StringBuilder-->JavaItem: get()
+    JavaItem-->com.cloudurable.docgen.DocGenerator: return output
+    com.cloudurable.docgen.DocGenerator-->Exception: printStackTrace()

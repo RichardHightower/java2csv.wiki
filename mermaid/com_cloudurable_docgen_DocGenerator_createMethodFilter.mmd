@@ -1,0 +1,69 @@
+sequenceDiagram
+    title UML Sequence Diagram for createMethodFilter
+
+    participant DocGenerator
+    participant ListJavaItem
+    participant JavaItem
+    participant JavaItemType
+
+    activate DocGenerator
+    activate ListJavaItem
+    activate JavaItem
+    activate JavaItemType
+
+    DocGenerator->>ListJavaItem: createMethodFilter(javaItems, javaClass)
+    ListJavaItem-->>DocGenerator: StreamJavaItem
+
+    alt Filter JavaItem type
+        opt Filter methods
+            ListJavaItem-->>JavaItemType: getType()
+            JavaItemType-->>JavaItem: METHOD
+            JavaItem-->>JavaItem: getParent()
+            alt Filter by access modifier
+                JavaItem-->>JavaItem: getDefinition()
+                JavaItem-->>JavaMethod: contains("public static")
+                opt Filter out getters
+                    JavaItem-->>JavaItem: getSimpleName()
+                    JavaItem-->>JavaMethod: startsWith("get")
+                    JavaMethod-->>JavaItem: !=
+                    JavaItem-->>JavaMethod: startsWith("get")
+                    JavaMethod-->>JavaItem: true
+                end
+                opt Filter out setters
+                    JavaItem-->>JavaItem: getSimpleName()
+                    JavaItem-->>JavaMethod: startsWith("set")
+                    JavaMethod-->>JavaItem: !=
+                    JavaItem-->>JavaMethod: startsWith("set")
+                    JavaMethod-->>JavaItem: true
+                end
+                opt Filter out special methods
+                    JavaItem-->>JavaItem: getSimpleName()
+                    JavaItem-->>JavaMethod: equals("toString")
+                    JavaMethod-->>JavaItem: !=
+                    JavaItem-->>JavaMethod: equals("toString")
+                    JavaMethod-->>JavaItem: true
+                    JavaItem-->>JavaMethod: equals("hashCode")
+                    JavaMethod-->>JavaItem: !=
+                    JavaItem-->>JavaMethod: equals("hashCode")
+                    JavaMethod-->>JavaItem: true
+                    JavaItem-->>JavaMethod: equals("equals")
+                    JavaMethod-->>JavaItem: !=
+                    JavaItem-->>JavaMethod: equals("equals")
+                    JavaMethod-->>JavaItem: true
+                    JavaItem-->>JavaMethod: equals("builder")
+                    JavaMethod-->>JavaItem: !=
+                    JavaItem-->>JavaMethod: equals("builder")
+                    JavaMethod-->>JavaItem: true
+                end
+                JavaItem-->>JavaMethod: getBody()
+                JavaMethod-->>JavaItem: lines().count()
+                JavaItem-->>JavaMethod: >
+                JavaMethod-->>JavaItem: 5
+            end
+        end
+    end
+
+    deactivate JavaItemType
+    deactivate JavaItem
+    deactivate ListJavaItem
+    deactivate DocGenerator

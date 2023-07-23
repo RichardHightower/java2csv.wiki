@@ -1,0 +1,66 @@
+sequenceDiagram
+    title UML Sequence Diagram for genImprovements method
+
+    participant DocGenerator
+    participant outputDirectory
+    participant inputFile
+    participant classNameByPackage
+    participant javaItems
+    participant inputStream
+    participant markdownBuilder
+    participant methodMarkdownBuilder
+    participant chatMethod
+
+    Note left of DocGenerator: 1. Create\n output directory
+    DocGenerator->>outputDirectory: Create "improve" directory
+    
+    Note left of DocGenerator: 2. Check input directory
+    DocGenerator->>inputFile: Check if inputDirectoryPath exists and is a directory
+    alt input directory exists
+        inputFile-->>DocGenerator: True
+    else input directory does not exist
+        inputFile-->>DocGenerator: False
+        DocGenerator-->>DocGenerator: Throws Exception
+    end
+    
+    Note left of DocGenerator: 3. Generate all files
+    DocGenerator->>DocGenerator: Call generateAll method
+    
+    Note left of DocGenerator: 4. Scan input directory
+    DocGenerator->>inputFile: Scan inputDirectoryPath
+    inputFile-->>DocGenerator: List of javaItems
+    
+    Note left of DocGenerator: 5. Map class names to packages
+    DocGenerator->>classNameByPackage: Map class names\n to packages
+    
+    Note left of DocGenerator: 6. Iterate over each class
+    loop for each package
+        DocGenerator-->>classNameByPackage: Get package name and class names
+        DocGenerator->>outputDirectory: Create markdown file\n with package name
+        outputDirectory-->>DocGenerator: Markdown file created
+        DocGenerator->>markdownBuilder: Append markdown\n header for package name
+        
+        loop for each class in package
+            DocGenerator-->>javaItems: Get class definitions
+            DocGenerator->>markdownBuilder: Append markdown\n header for class name
+            DocGenerator->>methodMarkdownBuilder: Create method filter
+            DocGenerator-->>javaItems: Get methods for class
+            
+            loop for each method in class
+                DocGenerator->>markdownBuilder: Append code listing\n for method
+                DocGenerator->>methodMarkdownBuilder: Generate markdown\n content for method
+                DocGenerator->>chatMethod: Summarize method content
+                chatMethod-->>DocGenerator: Output as markdown
+                alt output is not blank
+                    chatMethod-->>DocGenerator: Output not blank
+                    DocGenerator->>markdownBuilder: Append output
+                else output is blank
+                    chatMethod-->>DocGenerator: Output blank
+                    DocGenerator->>markdownBuilder: Append method content
+                end
+            end
+            
+            DocGenerator->>outputDirectory: Write markdown content to file
+            outputDirectory-->>DocGenerator: Markdown file written
+        end
+    end

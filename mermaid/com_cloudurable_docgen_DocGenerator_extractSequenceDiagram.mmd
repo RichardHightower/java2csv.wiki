@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant DocGenerator
+    participant StringBuilder
+    participant String
+
+    Note over DocGenerator: extractSequenceDiagram(mermaidCode: String)
+    
+    DocGenerator->StringBuilder: create new StringBuilder
+    DocGenerator->String: remove "mermaid" tags from mermaidCode
+    
+    loop for each line in lines
+        alt line starts with "sequenceDiagram"
+            DocGenerator->StringBuilder: append line to extractedCode
+        else line is not empty and starts with a space
+            DocGenerator->StringBuilder: append line to extractedCode
+        else line is empty or does not start with a space
+            DocGenerator->StringBuilder: append newline to extractedCode
+        end
+    end
+
+    StringBuilder->String: convert extractedCode to string
+    String->String: trim leading and trailing whitespace
+    String->DocGenerator: return extracted sequence diagram code

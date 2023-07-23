@@ -1,0 +1,41 @@
+sequenceDiagram
+    participant DocGenerator
+    participant Arrays
+    participant File
+    participant Files
+    participant IOException
+    participant StandardCharsets
+    
+    Note over DocGenerator: generateAll(File outputDir)
+    
+    Note right of DocGenerator: Initialize 'all' to empty string
+    
+    DocGenerator->Arrays: outputDir.listFiles()
+    Arrays-->DocGenerator: File []
+    
+    loop For each file
+        Note over DocGenerator: Iterate files
+        
+        DocGenerator->File: file.toPath()
+        File-->DocGenerator: Path
+        
+        Note over DocGenerator: Read file content
+        
+        DocGenerator->Files: Files.readString()
+        Files-->DocGenerator: String content
+        
+        Note right of DocGenerator: Append content to 'all'
+        
+        DocGenerator->>DocGenerator: Append content
+        
+    end
+    
+    DocGenerator->File: new File(outputDir, "all.md")
+    File-->DocGenerator: File
+    
+    Note over DocGenerator: Write 'all' to file
+    
+    DocGenerator->Files: Files.write()
+    Files-->DocGenerator: void
+    
+    Note over DocGenerator: End of method

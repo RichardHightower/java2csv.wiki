@@ -1,0 +1,40 @@
+sequenceDiagram
+    participant DocGenerator
+    participant outputDir
+    participant mermaidDir
+    participant imagesDir
+    participant files
+    participant imageFiles
+    participant mermaidFile
+    participant mermaidContent
+    participant error
+    participant i
+    participant result
+    participant imageFile
+    
+    Note over DocGenerator: genImageIfMissing()
+    DocGenerator->outputDir: Get parent file of outputFile
+    outputDir->mermaidDir: Create mermaid directory
+    outputDir->imagesDir: Create images directory
+    mermaidDir-->files: List .mmd files
+    alt files != null
+        files->>imageFiles: Map .mmd to .png
+        imageFiles->mermaidFile: Get mermaid file
+        mermaidFile->>mermaidContent: Read file content
+        mermaidFile->>imageFile: Check modified date
+        alt mermaidFile.lastModified() > imageFile.lastModified()
+            imageFile->DocGenerator: Regenerate image
+            imageFile->>mermaidFile: Read mermaid content
+            alt !error.isBlank()
+                mermaidContent-->>DocGenerator: Chat error message
+                mermaidContent->>mermaidFile: Write new content
+            else
+                mermaidFile->>result: Run mmdc command
+                alt result.result == 0
+                    result-->>DocGenerator: Print success message
+                else
+                    result-->>DocGenerator: Print error message
+                end
+            end
+        end
+    end

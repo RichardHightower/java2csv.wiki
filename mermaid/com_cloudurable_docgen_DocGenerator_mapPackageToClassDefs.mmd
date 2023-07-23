@@ -1,0 +1,35 @@
+sequenceDiagram
+    title UML Sequence Diagram for mapPackageToClassDefs method in DocGenerator class
+
+    participant DocGenerator
+
+    Note over DocGenerator: mapPackageToClassDefs(list: List<JavaItem>) : Map<String, List<String>>
+    
+    Note over DocGenerator: This method maps package names to a list of class definitions
+
+    Note over DocGenerator: 1. Initialize empty HashMap classNameByPackage
+    DocGenerator->>DocGenerator: Create empty HashMap classNameByPackage
+    
+    Note over DocGenerator: 2. Iterate over each JavaItem
+    loop for each JavaItem
+        DocGenerator->>DocGenerator: Get JavaItem
+        Note over DocGenerator: Filter JavaItems
+        alt Filter Conditions
+            DocGenerator-->>DocGenerator: skip if type is not CLASS or INTERFACE
+            DocGenerator-->>DocGenerator: skip if JavaItem has parent
+            DocGenerator-->>DocGenerator: skip if name ends with Test, Tests, or TestBase
+        else Process JavaItem
+            DocGenerator-->DocGenerator: Get JavaItem fully qualified name
+            DocGenerator-->DocGenerator: Print JavaItem simple name
+            DocGenerator-->DocGenerator: Get package name
+            DocGenerator-->DocGenerator: Get existing list from classNameByPackage
+            alt List does not exist
+                DocGenerator-->>DocGenerator: Create empty list
+            end
+            DocGenerator-->DocGenerator: Add class definition and field definitions to list
+            DocGenerator-->DocGenerator: Update classNameByPackage
+        end
+    end
+
+    Note over DocGenerator: 3. Return classNameByPackage map
+    DocGenerator->>DocGenerator: Return classNameByPackage map

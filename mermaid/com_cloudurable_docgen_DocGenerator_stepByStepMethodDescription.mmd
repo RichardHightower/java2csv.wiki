@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant "Software engineer"
+    participant "DocGenerator"
+
+    Software engineer->>DocGenerator: Call stepByStepMethodDescription(javaClass, javaMethod)
+
+    Note right of DocGenerator: Method receives javaClass and javaMethod as parameters
+
+    DocGenerator->>Software engineer: Return markdownBuilder.toString()
+
+    Note left of Software engineer: Method returns the step by step description in markdown format

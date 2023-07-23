@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant CV as ClassVisitor
+    participant ED as enumD
+    participant  JI as javaItem
+    participant  M as method
+    participant  F as field
+    
+    CV->>ED: visitEnum(packageName, importBody, enumD)
+    CV->>ED: extractJavaDoc(getBodyDefinition(enumD, 200))
+    ED-->>CV: parts[0]
+    ED-->>CV: parts[1]
+    CV->>JI: JavaItem.builder()
+    JI-->>CV: javaItem
+    CV->>javaItems: add(javaItem)
+    ED->>ED.getMethods(): getMethods()
+    ED->>ED.getFields(): getFields()
+    ED-->>M: forEach(method)
+    ED-->>F: forEach(field)
+    CV->>M: visitMethod(javaItem, method)
+    CV->>F: visitField(javaItem, field)
