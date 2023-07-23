@@ -2780,87 +2780,23 @@ The `scanDirectory` method is defined in the `com.cloudurable.docgen.DocGenerato
 ```mermaid
 sequenceDiagram
 
-    title UML Sequence Diagram: scanDirectory Method
+title UML Sequence Diagram: scanDirectory Method
 
-    participant DocGenerator
-    participant File
-    participant List
-    participant JavaItem
-    participant IOException
-    participant ArrayList
-    participant Stream
-    participant Path
-    participant Files
+participant CN as ClassName
+participant FL as Files
+participant JI as JavaItem
+participant SP as Stream<Path>
 
-    Note over DocGenerator: Create scanDirectory method
+CN->>CN: Initialize an empty list of JavaItems
+CN-->>FL: Files.walk(directoryPath.toPath())
+FL-->>SP: Stream<Path>
 
-    DocGenerator->>File: directoryPath (File directoryPath)
-    activate File
+SP->>SP: Filter for regular files with ".java" extension
+SP->>CN: For each filtered path, call parseFile with javaItems
 
-    Note over DocGenerator, File: Initialize javaItems = new ArrayList<>(32)
-
-    DocGenerator->>ArrayList: javaItems (javaItems)
-    activate ArrayList
-
-    DocGenerator->>Stream: walk (Files.walk(directoryPath.toPath()))
-    activate Stream
-
-    Stream->>Path: Convert directoryPath to Path
-    activate Path
-
-    Path->>Files: Walk directoryPath
-    activate Files
-
-    Note over Stream, Files: Filter regular files and files with .java extension
-
-    loop Files walk
-        Files->>Files: Filter regular files
-        alt Files filter pass
-            Files-->>Stream: Return filtered files
-        else Files filter fail
-            break
-        end
-    end
-
-    Files->>Files: Filter files with .java extension
-    alt Files filter pass
-        Files-->>Stream: Return filtered .java files
-    else Files filter fail
-        break
-    end
-
-    Stream->>Path: Return filtered .java files as Path
-    activate Path
-
-    Path->>File: Convert Path to File
-    activate File
-
-    DocGenerator->>JavaItem: parseFile(p.toFile(), javaItems)
-    activate JavaItem
-
-    JavaItem-->>DocGenerator: Return parsed java item to javaItems
-    deactivate JavaItem
-
-    File-->>Path: Return parsed java item to javaItems
-    deactivate File
-
-    Path-->>Stream: Return parsed java item to javaItems
-    deactivate Path
-
-    DocGenerator->>IOException: Handle IOException
-    activate IOException
-
-    Note over DocGenerator, IOException: Handle any IOException during scanning
-
-    IOException-->>DocGenerator: Return javaItems or exception message
-    deactivate IOException
-
-    DocGenerator-->>List: Return javaItems
-    deactivate DocGenerator
-    deactivate List
-
-    Note over DocGenerator, List: Return javaItems
+CN-->>CN: Return the list of javaItems
 ```
+
 ### Method: parseFile
 ```java
 private void parseFile(File file, List<JavaItem> javaItems) {
