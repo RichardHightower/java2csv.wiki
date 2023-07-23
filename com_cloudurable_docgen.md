@@ -1586,82 +1586,47 @@ The method follows the following steps:
 
 ```mermaid
 sequenceDiagram
-    participant DocGenerator as "Doc Generator"
-    participant FileUtils as "File Utils"
-    participant Result as "Result"
-    participant markdownBuilder as "Markdown Builder"
-    participant System as "System"
-    participant searchNewsFunc as "searchNewsFunc"
+    title generateSequence()
 
-    Note right of DocGenerator: A note
+    participant CB as ClassName
+    participant FU as FileUtils
+    participant C as Chat
+    participant EM as ExtractedMermaid
+    participant RM as Result
+    participant MB as StringBuilder
 
-    DocGenerator->>FileUtils: writeFile
-    DocGenerator->>Result: runMmdc
-    Result-->>DocGenerator: Result
+    CB->>CB: Initialize error and mermaidContent variables
+    CB->>CB: Loop for i=0 to 1
+    loop Loop example
+        CB->>C: chat with methodInstruction and error
+        C-->>EM: mermaidContent
+        EM->>CB: Check if mermaidContent is null or blank
+        alt mermaidContent is null or blank
+            CB->>CB: Continue to the next iteration
+        else
+            CB->>EM: Extract sequence diagram from mermaidContent
+            EM-->>EM: extractedSequenceDiagram
 
-    alt Mermaid content is blank
-        DocGenerator->>DocGenerator: continue
-    else Mermaid content is not blank
-        FileUtils->>FileUtils: writeFile
-        FileUtils-->>DocGenerator: File written
-        Result->>Result: result != 0 or exception != null
-        alt Result has errors or exception
-            DocGenerator-->>DocGenerator: Add error message
-            DocGenerator-->>DocGenerator: Retry
-        else Result is successful
-            Result-->>DocGenerator: Result
+            CB->>FU: Write extractedSequenceDiagram to mermaidMethodFile
+            CB->>RM: runMmdc with mermaidMethodFile and pngMethodFile
+            alt result.result is not equal to 0 or result.exception is not null
+                CB->>CB: Update error message with mermaidContent, result.errors, and result.output
+            else
+                CB->>CB: Break the loop, exit successfully
+            end
         end
     end
 
+    CB->>EM: Check if pngMethodFile exists
     alt pngMethodFile exists
-        alt inlineMermaid is false
-            DocGenerator->>markdownBuilder: append image
-        else inlineMermaid is true
-            DocGenerator->>markdownBuilder: append mermaidContent
-        end
-    else pngMethodFile does not exist
-        Note over DocGenerator, FileUtils, Result: File does not exist
+        CB->>MB: Append image tag with imageForMethod
+    else
+        CB->>MB: Append code fence with mermaidContent
     end
 
-    System-->>searchNewsFunc: return
+    MB-->>CB: Updated markdownBuilder
+    CB-->>CB: Return markdownBuilder.toString()
 
-    %% Descriptions
-    participant DocGenerator as "Document Generator"
-    participant FileUtils as "File Utils"
-    participant Result as "Result"
-    participant markdownBuilder as "Markdown Builder"
-    participant System as "System"
-    participant searchNewsFunc as "Search News Function"
-
-    DocGenerator->>FileUtils: Write file using write-file function
-    DocGenerator->>Result: Run Mmdc (Mermaid Compiler) using result function
-    Note right of DocGenerator: Diagram generation
-    Result-->>DocGenerator: Returns the result to DocGenerator
-
-    alt Mermaid content is blank
-        DocGenerator->>DocGenerator: Continue without generating diagram
-    else Mermaid content is not blank
-        FileUtils->>FileUtils: Write file using write-file function
-        FileUtils-->>DocGenerator: File is written successfully
-        Result->>Result: Check if result has errors or exceptions
-        alt Result has errors or exception
-            DocGenerator-->>DocGenerator: Add error message and retry
-        else Result is successful
-            Result-->>DocGenerator: Return the result
-        end
-    end
-
-    alt pngMethodFile exists
-        alt inlineMermaid is false
-            DocGenerator->>markdownBuilder: Append the diagram as an image
-        else inlineMermaid is true
-            DocGenerator->>markdownBuilder: Append the mermaid content
-        end
-    else pngMethodFile does not exist
-        Note over DocGenerator, FileUtils, Result: File does not exist
-    end
-
-    System-->>searchNewsFunc: Return from searchNewsFunc
 ```
 ### Method: briefDescriptionOfMethod
 ```java
