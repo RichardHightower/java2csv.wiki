@@ -1,19 +1,19 @@
 sequenceDiagram
-    participant com.cloudurable.docgen.DocGenerator as DocGenerator
-    Note right of DocGenerator: A note
-    DocGenerator->>com.cloudurable.docgen.DocGenerator: Synchronous message
-    com.cloudurable.docgen.DocGenerator-->DocGenerator: Asynchronous message
-    com.cloudurable.docgen.DocGenerator->>DocGenerator: Response message
-    DocGenerator-->>com.cloudurable.docgen.DocGenerator: Asynchronous response message
-    Note left of com.cloudurable.docgen.DocGenerator: Another note
-    loop Loop example
-        alt Alternative example
-            DocGenerator->>com.cloudurable.docgen.DocGenerator: Option 1
-        else Option 2
-            break when the booking process fails
-                API-->Consumer: show failure
+    participant DocGenerator
+    participant String
+
+    Note right of DocGenerator: extractSequenceDiagram(String mermaidCode)
+    DocGenerator->>String: Replace mermaidCode strings
+    Note right of DocGenerator: Split mermaidCode string
+    loop Loop through each line
+        alt Check if the line starts with "sequenceDiagram"
+            DocGenerator->>DocGenerator: Set foundStart to true
+            DocGenerator->>DocGenerator: Append line to extractedCode
+        else Check if foundStart is true
+            alt Check if the line is not empty and starts with a space character
+                DocGenerator->>DocGenerator: Append line to extractedCode
+            else Append an empty line to extractedCode
             end
         end
-        DocGenerator->>com.cloudurable.docgen.DocGenerator: Loop message
     end
-    title Sequence diagram for extractSequenceDiagram method
+    DocGenerator->>DocGenerator: Trim and return extractedCode

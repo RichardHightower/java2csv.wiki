@@ -2,20 +2,10 @@ sequenceDiagram
     participant ClassVisitor
     participant JavaItem
     participant FieldDeclaration
-    
-    activate ClassVisitor
-    ClassVisitor->>ClassVisitor: visitField(parent, field)
-    alt Extract JavaDoc and code
-        activate FieldDeclaration
-        ClassVisitor->>FieldDeclaration: field.toString()
-        FieldDeclaration-->>ClassVisitor: parts[]
-        deactivate FieldDeclaration
-        Note right of ClassVisitor: Create JavaItem
-        activate JavaItem
-        ClassVisitor->>JavaItem: JavaItem.builder()
-        JavaItem-->>ClassVisitor: javaItem
-        deactivate JavaItem
-        Note right of ClassVisitor: Add to list
-        ClassVisitor->>ClassVisitor: javaItems.add(javaItem)
-    end
-    deactivate ClassVisitor
+
+    ClassVisitor ->> ClassVisitor: Extract JavaDoc and code from field
+    Note right of ClassVisitor: extractJavaDoc(toString())
+    ClassVisitor ->> JavaItem: builder().type(JavaItemType.FIELD).name(parent.getName() + "." + fieldName(field)).simpleName(fieldName(field)).definition(code).javadoc(javaDoc).parent(parent).build()
+    ClassVisitor ->> javaItems: add(javaItem)
+
+    Note over ClassVisitor, JavaItem: Method Execution

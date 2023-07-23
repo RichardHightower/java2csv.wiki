@@ -1,57 +1,46 @@
 sequenceDiagram
-    Title: generateJavaDocForClass sequence diagram
+    participant DocGenerator
+    participant JavaItem
+    participant StringBuilder
+
+    Note over DocGenerator: createDocForClass(javaItems, markdownBuilder, javaClass, classJavadocTmp)
     
-    participant A as DocGenerator
-    participant B as JavaItem
-    participant C as StringBuilder
-    participant D as List<JavaItem>
-    participant E as JavaItem
-    participant F as String
+    DocGenerator->>JavaItem: getJavaMethodsForClass(javaClass, javaItems)
+    JavaItem-->>DocGenerator: methods
 
-    Note right of A: A note
+    DocGenerator->>JavaItem: getFieldsForClass(javaClass, javaItems)
+    JavaItem-->>DocGenerator: fields
 
-    A->>D: getJavaMethodsForClass(javaClass, javaItems)
-    activate D
-    D->>B: JavaItem
-    activate B
-    B-->>D: List<JavaMethod>
-    deactivate B
-    D-->>A: List<JavaMethod>
-    deactivate D
+    Note over DocGenerator, StringBuilder: Generate Class Javadoc
 
-    A->>D: getFieldsForClass(javaClass, javaItems)
-    activate D
-    D->>B: JavaItem
-    activate B
-    B-->>D: List<JavaField>
-    deactivate B
-    D-->>A: List<JavaField>
-    deactivate D
+    DocGenerator->StringBuilder: append("## CLASS JAVADOCS " + javaClass.getSimpleName())
+    DocGenerator->StringBuilder: append("
 
-    A->>C: append("## CLASS JAVADOCS " + javaClass.getSimpleName()).append("
 
-    activate C
-    C-->>A: StringBuilder
 
-    A->>C: append("
+    Note right of DocGenerator: directive
+    DocGenerator->>DocGenerator: String.format("As an software engineer write the missing Java Docs for this class" + "
 
-    C-->>A: StringBuilder
 
-    Note over A: Try-Catch Block
 
-    alt JavaDoc generation successful
-        A->>C: append("...
 
-        activate C
-        C-->>A: StringBuilder
-    else JavaDoc generation failed
-        A-->>F: Exception e
-        activate F
-        F-->>A: StringBuilder
-        deactivate F
-    end
 
-    A->>A: return classJavadocTmp
-    activate A
-    A-->>A: String
-    deactivate A
+
+
+
+
+
+    Note over DocGenerator: handle exception
+    DocGenerator->>Exception: e.printStackTrace()
+
+    Note over DocGenerator, StringBuilder: Append classJavadocTmp to markdownBuilder
+    DocGenerator->StringBuilder: append("
+
+
+
+
+
+
+
+    Note right of DocGenerator: return classJavadocTmp
+    DocGenerator-->>return: classJavadocTmp

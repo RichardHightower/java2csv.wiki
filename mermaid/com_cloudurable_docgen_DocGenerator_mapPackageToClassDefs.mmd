@@ -1,35 +1,51 @@
 sequenceDiagram
-    title UML Sequence Diagram for mapPackageToClassDefs method in DocGenerator class
+    title UML Sequence Diagram - mapPackageToClassDefs
 
-    participant DocGenerator
+    participant DG as DocGenerator
 
-    Note over DocGenerator: mapPackageToClassDefs(list: List<JavaItem>) : Map<String, List<String>>
-    
-    Note over DocGenerator: This method maps package names to a list of class definitions
 
-    Note over DocGenerator: 1. Initialize empty HashMap classNameByPackage
-    DocGenerator->>DocGenerator: Create empty HashMap classNameByPackage
-    
-    Note over DocGenerator: 2. Iterate over each JavaItem
-    loop for each JavaItem
-        DocGenerator->>DocGenerator: Get JavaItem
-        Note over DocGenerator: Filter JavaItems
-        alt Filter Conditions
-            DocGenerator-->>DocGenerator: skip if type is not CLASS or INTERFACE
-            DocGenerator-->>DocGenerator: skip if JavaItem has parent
-            DocGenerator-->>DocGenerator: skip if name ends with Test, Tests, or TestBase
-        else Process JavaItem
-            DocGenerator-->DocGenerator: Get JavaItem fully qualified name
-            DocGenerator-->DocGenerator: Print JavaItem simple name
-            DocGenerator-->DocGenerator: Get package name
-            DocGenerator-->DocGenerator: Get existing list from classNameByPackage
-            alt List does not exist
-                DocGenerator-->>DocGenerator: Create empty list
+    DG->>DG: mapPackageToClassDefs(javaItems)
+    Note over DG: Creates a Map of package names and class definitions
+
+    activate DG
+
+    DG->>DG: Create an empty map classNameByPackage
+    DG-->>DG: Returns an empty map
+
+    loop For each javaItem in javaItems
+        DG->>DG: Filter by type (Class or Interface)
+        DG->>DG: Filter by parent (is null)
+        DG->>DG: Filter by names (not ending with Test, Tests, or TestBase)
+        DG->>DG: For each matching javaItem
+            DG->>DG: Get fully qualified name
+            DG->>DG: Get last dot index in name
+            DG->>DG: Get package name from name
+
+            Note over DG: Create a list of class definitions for the package
+
+            DG->>DG: Get class definitions for the package
+            DG-->>DG: Returns the class definitions (or an empty list)
+
+            loop For each field in javaItem
+                DG->>DG: Filter fields by type (Field)
+                DG->>DG: Filter fields by parent (javaItem)
+
+                loop For each matching field
+                    DG->>DG: Get field definition
+                    DG->>DG: Get index of '=' in definition
+                    DG->>DG: If index is -1, return the definition as is
+                    DG->>DG: If index is not -1, return substring till index
+                    DG-->>DG: Returns the field definition
+                end
             end
-            DocGenerator-->DocGenerator: Add class definition and field definitions to list
-            DocGenerator-->DocGenerator: Update classNameByPackage
-        end
+
+            DG->>DG: Join field definitions
+            DG-->>DG: Returns the joined field definitions
+
+            DG->>DG: Add class definition to the list
+            DG-->>DG: Adds the class definition to the list
     end
 
-    Note over DocGenerator: 3. Return classNameByPackage map
-    DocGenerator->>DocGenerator: Return classNameByPackage map
+    DG-->>DG: Returns classNameByPackage
+
+    deactivate DG

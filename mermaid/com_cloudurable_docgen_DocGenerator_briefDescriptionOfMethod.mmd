@@ -1,24 +1,45 @@
 sequenceDiagram
-    participant Writer
+    title UML Sequence Diagram for briefDescriptionOfMethod()
+    
+    participant DocGenerator
     participant JavaItem
-    participant JavaMethod
-    participant MarkdownBuilder
-    participant chat
-    participant output
-
-    Writer->>JavaItem: createJavaItem(javaClass, javaMethod)
-    Writer->>JavaMethod: getSimpleName()
-    Writer->>JavaMethod: getName()
-    Writer->>JavaClass: getName()
-    Writer->>JavaMethod: getBody()
-    Writer->>String: format(...)
-    Writer->>chat: chat(...)
-    chat-->>output: get()
-    Writer->>output: isBlank()
-    Writer->>MarkdownBuilder: append(...)
-    Writer->>MarkdownBuilder: append(...)
-    Writer->>MarkdownBuilder: append(...)
-    Writer->>MarkdownBuilder: append(...)
-    Writer->>MarkdownBuilder: toString()
-    Note over Writer: Handle exception
-    Writer-->>JavaMethod: ""
+    participant JavaItem2
+    participant StringBuilder
+    participant String
+    participant chat()
+    
+    Note right of DocGenerator: A note
+    
+    DocGenerator->String: Format method input string
+    DocGenerator->chat(): Call chat() method
+    chat()-->>DocGenerator: Return output
+    
+    Note over DocGenerator, chat(): Another note
+    
+    DocGenerator->JavaItem: Call getSimpleName()
+    JavaItem-->>DocGenerator: Return simple name
+    
+    DocGenerator->JavaItem: Call getName()
+    JavaItem-->>DocGenerator: Return name
+    
+    DocGenerator->JavaItem2: Call getBody()
+    JavaItem2-->>DocGenerator: Return body
+    
+    Note over DocGenerator: Create markdown output
+    
+    DocGenerator->StringBuilder: Append to markdownBuilder
+    StringBuilder-->>DocGenerator: Return updated markdownBuilder
+    
+    DocGenerator->String: Call isBlank()
+    String-->>DocGenerator: Return boolean value
+    
+    alt Check if output is not blank
+        DocGenerator->StringBuilder: Append to markdownBuilder
+    else Output is blank
+        DocGenerator->StringBuilder: Do nothing
+    end
+    
+    DocGenerator->String: Call toString()
+    String-->>DocGenerator: Return markdown string
+    
+    Note over DocGenerator: Return markdown string

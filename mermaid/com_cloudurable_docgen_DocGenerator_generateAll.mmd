@@ -1,41 +1,38 @@
 sequenceDiagram
     participant DocGenerator
-    participant Arrays
     participant File
+    participant Arrays
     participant Files
     participant IOException
+    participant RuntimeException
     participant StandardCharsets
     
-    Note over DocGenerator: generateAll(File outputDir)
+    DocGenerator->>Arrays: listFiles((dir1, name) -> name.endsWith(".md"))
     
-    Note right of DocGenerator: Initialize 'all' to empty string
+    Arrays-->>DocGenerator: File[]
     
-    DocGenerator->Arrays: outputDir.listFiles()
-    Arrays-->DocGenerator: File []
-    
-    loop For each file
-        Note over DocGenerator: Iterate files
+    loop for each file
+        DocGenerator->>File: toPath()
         
-        DocGenerator->File: file.toPath()
-        File-->DocGenerator: Path
+        File-->>Paths: Path
         
-        Note over DocGenerator: Read file content
+        Paths->>Files: readString(Path)
         
-        DocGenerator->Files: Files.readString()
-        Files-->DocGenerator: String content
+        Files-->>DocGenerator: String
         
-        Note right of DocGenerator: Append content to 'all'
-        
-        DocGenerator->>DocGenerator: Append content
-        
+        DocGenerator-->>DocGenerator: +
     end
     
-    DocGenerator->File: new File(outputDir, "all.md")
-    File-->DocGenerator: File
+    DocGenerator->>Collectors: joining()
     
-    Note over DocGenerator: Write 'all' to file
+    Collectors-->>DocGenerator: String
     
-    DocGenerator->Files: Files.write()
-    Files-->DocGenerator: void
+    DocGenerator->>Files: write(new File(outputDir, "all.md").toPath(), all.getBytes(StandardCharsets.UTF_8))
     
-    Note over DocGenerator: End of method
+    Files-->>DocGenerator: void
+    
+    DocGenerator-->>IOException: throw
+    
+    IOException-->>RuntimeException: throw
+    
+    RuntimeException-->>DocGenerator: void

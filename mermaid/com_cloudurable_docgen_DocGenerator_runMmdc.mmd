@@ -1,54 +1,49 @@
 sequenceDiagram
-    title UML Sequence Diagram for runMmdc method in DocGenerator
-
     participant DocGenerator
+    participant Runtime
     participant ExecutorService
-    participant CountDownLatch
     participant Process
-    participant TaskOutput
-    participant TaskError
-    participant Result
+    participant CountDownLatch
+    participant BufferedReader
+    participant InputStreamReader
 
-    DocGenerator->>+ExecutorService: Create ExecutorService
-    DocGenerator->>+Result: Create Result
-
-    DocGenerator->>CountDownLatch: Create CountDownLatch(2)
-
-    DocGenerator->>+Process: Execute process
-
-    DocGenerator->>ExecutorService: Submit TaskOutput
-    DocGenerator->>ExecutorService: Submit TaskError
-
-    DocGenerator->>CountDownLatch: Wait for countdown (30 seconds)
-
-    alt Countdown completed
-        DocGenerator->>ExecutorService: Shutdown ExecutorService
-        DocGenerator->>Result: Create Result with successful flag
-        DocGenerator-->ExecutorService: Return Result
-    else Countdown not completed
-        DocGenerator->>ExecutorService: Shutdown ExecutorService
-        DocGenerator->>Result: Create Result with unsuccessful flag
-        DocGenerator-->ExecutorService: Return Result
+    Note right of DocGenerator: A Java class
+    
+    DocGenerator->>Runtime: Runtime.exec(command)
+    ExecutorService->>Runtime: submit(task)
+    Runtime->>Process: exec(command)
+    Process-->>DocGenerator: process reference
+    ExecutorService->>CountDownLatch: countdown()
+    ExecutorService->>BufferedReader: BufferedReader(reader)
+    BufferedReader->>InputStreamReader: InputStreamReader(stream)
+    InputStreamReader->>BufferedReader: BufferedReader(reader)
+    BufferedReader-->>DocGenerator: reader reference
+    
+    loop Read input stream
+        BufferedReader->>BufferedReader: readLine()
+        BufferedReader-->>DocGenerator: line
+        DocGenerator->>StringBuilder: append(line)
     end
 
-    TaskOutput->>Process: Read output data
-    TaskError->>Process: Read error data
-
-    Process->>TaskOutput: Store output data in outputRef
-    Process->>TaskError: Store error data in errorRef
-
-    Process->>-DocGenerator: Notify CountDownLatch
-
-    alt Exception occurred
-        DocGenerator->>+Result: Create Result with exception
-        DocGenerator-->Result: Return Result
+    loop Read error stream
+        BufferedReader->>BufferedReader: readLine()
+        BufferedReader-->>DocGenerator: line
+        DocGenerator->>StringBuilder: append(line)
     end
 
-    TaskOutput-->>Process: Output data
-    TaskError-->>Process: Error data
-    TaskOutput-->>DocGenerator: outputRef data
-    TaskError-->>DocGenerator: errorRef data
-
-    Process-->>DocGenerator: Exit code
-
-    Result-->>DocGenerator: Result data
+    ExecutorService-->>DocGenerator: exitCode
+    ExecutorService-->>DocGenerator: outputRef
+    ExecutorService-->>DocGenerator: errorRef
+    ExecutorService->>CountDownLatch: countdown()
+    
+    CountDownLatch-->>DocGenerator: await()
+    
+    alt Result is ready
+        ExecutorService->>ExecutorService: shutdown()
+        DocGenerator->>Result: Result(exitCode, output, error, exception, true)
+    else Result is not ready
+        ExecutorService->>ExecutorService: shutdown()
+        DocGenerator->>Result: Result(exitCode, output, error, exception, false)
+    end
+    
+    Note right of DocGenerator: The UML sequence diagram represents the control flow of the runMmdc method in the DocGenerator class, showing the interactions between different participants.

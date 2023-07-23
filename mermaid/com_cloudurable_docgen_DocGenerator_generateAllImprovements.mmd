@@ -1,0 +1,45 @@
+sequenceDiagram
+    title UML Sequence Diagram - generateAllImprovements Method
+
+    participant DocGenerator
+
+    Note over DocGenerator: com.cloudurable.docgen
+
+    participant File
+    participant Arrays
+    participant Stream
+    participant Files
+    participant IOException
+
+    DocGenerator->File: outputDir
+    File-->DocGenerator: File object
+
+    alt Check if outputDir contains files with .md extension
+        DocGenerator->>Arrays: outputDir.listFiles()
+        Arrays-->>DocGenerator: File[] array
+
+        loop Loop through each file in the array
+            DocGenerator->>File: file.toPath()
+            File-->>DocGenerator: Path object
+
+            alt Check if name ends with .md
+                File->>String: name.endsWith(".md")
+                String-->>File: true
+
+                DocGenerator->>Files: Files.readString()
+                Files-->>DocGenerator: String content
+                DocGenerator->>String: content + "
+
+            else
+                String-->>File: false
+            end
+        end
+
+        DocGenerator->>Collectors: Collectors.joining()
+        Collectors-->>DocGenerator: String all
+
+        DocGenerator->>Files: Files.write()
+        Files-->>DocGenerator: void
+    else
+        IOException-->>DocGenerator: IOException thrown
+    end

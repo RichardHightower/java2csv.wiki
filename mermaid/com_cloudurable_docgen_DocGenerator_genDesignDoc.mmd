@@ -4,55 +4,166 @@ sequenceDiagram
     participant List
     participant Map
     participant StringBuilder
-    participant File2
-    participant File3
-    participant File4
-    participant Files
     participant IOException
-
+    participant StandardCharsets
+    participant IllegalStateException
+    participant Exception
+    participant File_2
+    participant File_3
+    participant Files
+    
+    Note right of DocGenerator: A sequence diagram for the method genDesignDoc
+    
+    activate DocGenerator
     DocGenerator->>File: Create outputDir
-    File->>File: Create parent directory
-    File4-->File: Make directories if they don't exist
+    activate File
+    File->>File_2: Create Parent Directory
+    activate File_2
+    File_2->>outputDir: Make Directory
+    deactivate File_2
+    deactivate File
+    
     DocGenerator->>File: Create dir
-    File-->DocGenerator: Get canonical file
-    alt Directory exists and is a directory
-        DocGenerator->>DocGenerator: GenerateAll
-        DocGenerator->>File2: Scan directory
-        File2-->>List: Get java items
-        List-->>Map: Map package to class defs
-        Map->>Map: Entry set stream
-        Map-->DocGenerator: Iterate over entry set
-        alt Markdown file exists for package
-            Note over DocGenerator: Skip package
-        else Markdown file does not exist
-            alt Create mermaid and images directories
-            File3-->File: Make directories if they don't exist
-            File3-->File: Create markdown file for package
-            File4-->File: Create directories for mermaid and images
-            Note right of DocGenerator: Generate UML class diagram
-            DocGenerator->>DocGenerator: Get generateUMLClassDiagramForPackage
-            DocGenerator->>File: Specify mermaid directory, images directory, package name, class defs, and markdownBuilder
-            File-->DocGenerator: Generate UML class diagram
+    activate File
+    File->>File_3: Get Canonical File
+    activate File_3
+    File_3-->>DocGenerator: dir
+    deactivate File_3
+    deactivate File
+    
+    alt Check if dir exists
+        DocGenerator->>dir: Check if dir exists
+        activate dir
+        alt dir exists
+            activate DocGenerator
+            DocGenerator->>DocGenerator: generateAll
+            Note right of DocGenerator: Calls generateAll method
+            deactivate DocGenerator
+        else
+            activate IllegalStateException
+            DocGenerator->>IllegalStateException: Throw IllegalStateException
+            deactivate IllegalStateException
+        end
+        deactivate dir
+    else
+        activate IllegalStateException
+        DocGenerator->>IllegalStateException: Throw IllegalStateException
+        deactivate IllegalStateException
+    end
+    
+    DocGenerator->>List: Scan directory
+    activate List
+    List-->>DocGenerator: javaItems
+    deactivate List
+    
+    DocGenerator->>Map: Map package to class defs
+    activate Map
+    Map-->>DocGenerator: classNameByPackage
+    deactivate Map
+    
+    DocGenerator->>classNameByPackage: Iterate entry set
+    activate classNameByPackage
+    classNameByPackage-->>DocGenerator: entry
+    Note right of DocGenerator: Iterate classNameByPackage
+    
+    alt Check if markdown file exists
+        activate File_3
+        DocGenerator->>File_3: Create markdown file for package
+        File_3->>outputDir: Output dir, markdownForPackage
+        File_3-->>DocGenerator: markdownFileForPackage
+        deactivate File_3
+        alt Markdown file exists
+            activate DocGenerator
+            DocGenerator-->>return: Return
+            deactivate DocGenerator
+        else
+            activate List
+            DocGenerator->>List: Get class defs
+            List-->>DocGenerator: classDefs
+            deactivate List
+            
+            activate StringBuilder
+            DocGenerator->>StringBuilder: Create markdown builder
+            StringBuilder-->>DocGenerator: markdownBuilder
+            deactivate StringBuilder
+            
+            alt Try generating UML class diagram
+                activate StandardCharsets
+                DocGenerator->>StandardCharsets: Get UTF-8 encoding
+                StandardCharsets->>Files: Write markdown builder to file
+                Files->>markdownFileForPackage: Write markdown builder to file
+                markdownFileForPackage-->>DocGenerator: Return
+                deactivate StandardCharsets
+            else
+                activate Exception
+                DocGenerator->>Exception: Print stack trace
+                deactivate Exception
             end
-            alt Create class stream
-            DocGenerator->>File: Create class stream
-            File-->>List: Filter java items for package
-            List-->>DocGenerator: Get java class
-            DocGenerator->>StringBuilder: Append class heading
-            StringBuilder->>StringBuilder: Append class name
-            StringBuilder->>StringBuilder: Append short description
-            alt Loop through method filters
-            DocGenerator->>List: Create method filter
-            List-->DocGenerator: Get java method
-            DocGenerator->>StringBuilder: Append method code listing
-            StringBuilder-->DocGenerator: briefMethodDescription
-            StringBuilder-->DocGenerator: stepByStep
-            StringBuilder-->DocGenerator: sequenceDiagram
+
+            
+            alt Iterate java classes
+                activate classNameByPackage
+                classNameByPackage->>List: Create class stream
+                List-->>classNameByPackage: Stream of java classes
+                deactivate classNameByPackage
+                Note right of DocGenerator: Iterate java classes
+                
+                activate StringBuilder
+                DocGenerator->>StringBuilder: Append class name
+                StringBuilder-->>DocGenerator: markdownBuilder
+                deactivate StringBuilder
+                
+                activate StringBuilder
+                DocGenerator->>StringBuilder: Append class details
+                StringBuilder-->>DocGenerator: markdownBuilder
+                deactivate StringBuilder
+                
+                alt Iterate java methods
+                    activate List
+                    DocGenerator->>List: Create method filter
+                    List-->>DocGenerator: Stream of java methods
+                    deactivate List
+                    Note right of DocGenerator: Iterate java methods
+                    
+                    activate StringBuilder
+                    DocGenerator->>StringBuilder: Append method code listing
+                    StringBuilder-->>DocGenerator: markdownBuilder
+                    deactivate StringBuilder
+                    
+                    activate StringBuilder
+                    DocGenerator->>StringBuilder: Get brief method description
+                    StringBuilder-->>DocGenerator: briefMethodDescription
+                    deactivate StringBuilder
+                    
+                    activate StringBuilder
+                    DocGenerator->>StringBuilder: Get step-by-step method description
+                    StringBuilder-->>DocGenerator: stepByStep
+                    deactivate StringBuilder
+                    
+                    activate StringBuilder
+                    DocGenerator->>StringBuilder: Generate sequence diagram
+                    StringBuilder-->>DocGenerator: sequenceDiagram
+                    deactivate StringBuilder
+                    Note right of DocGenerator: Calls sequenceDiagramGen method
+                    
+                    activate StringBuilder
+                    DocGenerator->>StringBuilder: Append method description and sequence diagram
+                    StringBuilder-->>DocGenerator: markdownBuilder
+                    deactivate StringBuilder
+                end
             end
-            DocGenerator-->>File: Write markdown file for package
+            
+            alt Try writing markdown file
+                activate Files
+                DocGenerator->>Files: Write markdown builder to file
+                Files->>markdownFileForPackage: Write markdown builder to file
+                markdownFileForPackage-->>DocGenerator: Return
+                deactivate Files
+            else
+                activate RuntimeException
+                DocGenerator->>RuntimeException: Throw RuntimeException
+                deactivate RuntimeException
             end
         end
-    else Directory does not exist or is not a directory
-        Note left of DocGenerator: Throw exception
     end
-    File4-->>IOException: Throw exception
+

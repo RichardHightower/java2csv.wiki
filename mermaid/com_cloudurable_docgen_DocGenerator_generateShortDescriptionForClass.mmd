@@ -1,24 +1,39 @@
 sequenceDiagram
     participant DocGenerator
     participant JavaItem
+    participant JavaClass
     participant List
+    participant String
+    participant Exception
+    participant chat
 
-    Note right of DocGenerator: Generate\nShort Description\nFor Class 
-    DocGenerator->>List: getJavaMethodsForClass(javaClass, javaItems)
-    List-->>DocGenerator: methods
-    DocGenerator->>List: getFieldsForClass(javaClass, javaItems)
-    List-->>DocGenerator: fields
-    DocGenerator-->JavaItem: getDefinition()
-    JavaItem-->DocGenerator: javaClassDefinition
-    DocGenerator-->JavaItem: getJavadoc()
-    JavaItem-->DocGenerator: javaClassJavadoc
-    DocGenerator-->DocGenerator: String.format("As an software engineer...", ...)
+    Note right of DocGenerator: A note
+    
+    DocGenerator->>DocGenerator: generateShortDescriptionForClass(javaItems, javaClass)
+    Note right of DocGenerator: Initialize variables
+    
+    DocGenerator->>DocGenerator: getJavaMethodsForClass(javaClass, javaItems)
+    DocGenerator-->>JavaItem: getJavaMethodsForClass
+    
+    DocGenerator->>DocGenerator: getFieldsForClass(javaClass, javaItems)
+    DocGenerator-->>JavaItem: getFieldsForClass
+    
+    DocGenerator->>JavaClass: getDefinition()
+    JavaClass-->>DocGenerator: Definition
+    
+    DocGenerator->>JavaClass: getJavadoc()
+    DocGenerator->>JavaClass: getJavadoc()
+    Note over JavaClass: Concatenate Javadoc for class
+    
     DocGenerator->>DocGenerator: chat(directive, "output should be in markdown format")
-    DocGenerator->>DocGenerator: output
-    Note over DocGenerator: Check if\noutput is null
-    DocGenerator-->>DocGenerator: return output
-    Note right of DocGenerator: Exception Handler
-    Note over DocGenerator: Print stack trace
-    DocGenerator-->>DocGenerator: return ""
+    DocGenerator->>chat: chat()
 
-    Note left of DocGenerator: Method body
+    opt Exception caught
+        DocGenerator-->>Exception: printStackTrace()
+        Exception-->>DocGenerator: ""
+    end
+    
+    DocGenerator-->>String: output
+    String-->>DocGenerator: output
+    
+    Note left of DocGenerator: Return output

@@ -1,11 +1,28 @@
 sequenceDiagram
-    participant "Software engineer"
-    participant "DocGenerator"
+    title UML Sequence Diagram - stepByStepMethodDescription
 
-    Software engineer->>DocGenerator: Call stepByStepMethodDescription(javaClass, javaMethod)
+    participant SE as Software Engineer
+    participant DG as DocGenerator
+    participant JI as JavaItem
+    participant JM as JavaMethod
 
-    Note right of DocGenerator: Method receives javaClass and javaMethod as parameters
+    SE->>DG: Call stepByStepMethodDescription(JI, JM)
+    Note right of DG: Generates step-by-step description
+    DG->>JI: GetSimpleName()
+    DG->>JI: getName()
+    DG->>JM: getBody()
+    JM-->>DG: Return method body
+    DG->>SE: Return markdown description
+    Note left of SE: Return description
 
-    DocGenerator->>Software engineer: Return markdownBuilder.toString()
+    alt Output is not blank
+        SE->>DG: Create markdownBuilder
+        Note over DG: Append markdown title
+        Note over DG: Append output to markdown
+        DG->>SE: Return markdownBuilder
 
-    Note left of Software engineer: Method returns the step by step description in markdown format
+    else Output is blank
+        DG->>SE: Return empty string
+    end
+    Note over DG: Catch exception if any
+    DG->>SE: Return empty string
