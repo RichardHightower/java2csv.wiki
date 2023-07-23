@@ -1,0 +1,16 @@
+sequenceDiagram
+    title Sequence Diagram for walkDir
+
+    participant FileVisitor
+    participant walkDir
+
+    FileVisitor ->>+ walkDir: visitDir(dir)
+    alt Check if dir has files
+        walkDir ->> walkDir: Get files in dir
+        alt Check if file is directory
+            walkDir ->> walkDir: Recursively call walkDir()
+        else
+            walkDir ->>+ FileVisitor: visitFile(file)
+            FileVisitor -->>- walkDir: File visited
+        end
+    end

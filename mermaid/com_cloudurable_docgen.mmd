@@ -10,7 +10,6 @@ classDiagram
     }
 
     class Main{
-
     }
 
     class JavaItem{
@@ -31,3 +30,7 @@ classDiagram
         -boolean inlineMermaid
         -boolean useExistingMermaidIfFound
     }
+
+    ClassVisitor --|> VoidVisitorAdapter
+    DocGenerator --|> Object
+    Main --|> Object

@@ -1,0 +1,86 @@
+sequenceDiagram
+    participant ProjectCreator
+    participant File
+    participant String
+    participant FileList
+    participant Exception
+    participant LinkedTransferQueue
+
+    ProjectCreator->>String: Get inputFile from args
+    ProjectCreator->>File: Create inputFile object
+    ProjectCreator->>String: Get outputDir from args
+    ProjectCreator->>File: Create outputDir object
+    ProjectCreator->>File: Create outputDir directories
+    
+    ProjectCreator->>File: Read contents from inputFile
+    alt inputFile exists
+        File-->>String: Get contents from inputFile
+    else inputFile does not exist
+        Exception-->>ProjectCreator: Throw exception
+        ProjectCreator->>Exception: Handle exception
+    end
+
+    ProjectCreator->>String: Create lines from contents
+    alt lines is not empty
+        ProjectCreator->>LinkedTransferQueue: Create lines object
+        LinkedTransferQueue-->>String: Collect lines to LinkedTransferQueue
+        ProjectCreator->>String: Get line from lines
+        loop while line is not null
+            alt line starts with DIR_MARKER
+                ProjectCreator->>File: Create outputDir based on line
+                ProjectCreator->>String: Get directory name from line
+                ProjectCreator->>File: Create directory in outputDir
+            else line starts with FILE_MARKER
+                ProjectCreator->>File: Create file based on line
+                ProjectCreator->>String: Get file name from line
+                ProjectCreator->>FileList: Create fileList object
+                FileList-->>String: Collect lines to fileList
+                ProjectCreator->>File: Handle file using fileList
+            end
+            ProjectCreator->>String: Get next line from lines
+        end
+    else lines is empty
+        Note over ProjectCreator: No lines to process
+    end
+    Note over ProjectCreator: Exception handler block
+    alt Exception caught
+        Exception-->>ProjectCreator: Store exception object
+        ProjectCreator->>Exception: Handle exception
+    else No exception caught
+        Note over ProjectCreator: No exception occurred
+    end
+
+    File->>String: Handle directory name
+    File->>String: Handle file name
+    Note over ProjectCreator: Helper methods to handle directory and file
+
+    title Sequence diagram for main method
+
+    ProjectCreator->>String: Get inputFile from args
+    ProjectCreator->>File: Create inputFile object
+    ProjectCreator->>String: Get outputDir from args
+    ProjectCreator->>File: Create outputDir object
+    ProjectCreator->>File: Create outputDir directories
+    ProjectCreator->>File: Read contents from inputFile
+    File-->>String: Get contents from inputFile
+    ProjectCreator->>String: Create lines from contents
+    ProjectCreator->>LinkedTransferQueue: Create lines object
+    LinkedTransferQueue-->>String: Collect lines to LinkedTransferQueue
+    ProjectCreator->>String: Get line from lines
+    ProjectCreator->>File: Create outputDir based on line
+    ProjectCreator->>String: Get directory name from line
+    ProjectCreator->>File: Create directory in outputDir
+    ProjectCreator->>String: Get next line from lines
+    ProjectCreator->>File: Create file based on line
+    ProjectCreator->>String: Get file name from line
+    ProjectCreator->>FileList: Create fileList object
+    FileList-->>String: Collect lines to fileList
+    ProjectCreator->>File: Handle file using fileList
+    ProjectCreator->>String: Get next line from lines
+    File->>String: Handle directory name
+    File->>String: Handle file name
+    Note over ProjectCreator: Helper methods to handle directory and file
+    Note over ProjectCreator: Exception handler block
+    Exception-->>ProjectCreator: Store exception object
+    ProjectCreator->>Exception: Handle exception
+    Note over ProjectCreator: No exception occurred

@@ -38,14 +38,40 @@ sequenceDiagram
 
     System-->>searchNewsFunc: return
 
-  - `DocGenerator`: Represents the document generator.
-  - `FileUtils`: Represents the utility class for file operations.
-  - `Result`: Represents the result of the document generation process.
-  - `markdownBuilder`: Represents the markdown builder.
-  - `System`: Represents the system.
-  - `searchNewsFunc`: Represents the search news function.
+    %% Descriptions
+    participant DocGenerator as "Document Generator"
+    participant FileUtils as "File Utils"
+    participant Result as "Result"
+    participant markdownBuilder as "Markdown Builder"
+    participant System as "System"
+    participant searchNewsFunc as "Search News Function"
 
-  1. `DocGenerator` writes a file using `FileUtils`.
-  2. `DocGenerator` runs the Mmdc (Mermaid Compiler) using `Result`.
-  3. `Result` provides the result back to `DocGenerator`.
-  4. `System` returns from `searchNewsFunc` with a value.
+    DocGenerator->>FileUtils: Write file using write-file function
+    DocGenerator->>Result: Run Mmdc (Mermaid Compiler) using result function
+    Note right of DocGenerator: Diagram generation
+    Result-->>DocGenerator: Returns the result to DocGenerator
+
+    alt Mermaid content is blank
+        DocGenerator->>DocGenerator: Continue without generating diagram
+    else Mermaid content is not blank
+        FileUtils->>FileUtils: Write file using write-file function
+        FileUtils-->>DocGenerator: File is written successfully
+        Result->>Result: Check if result has errors or exceptions
+        alt Result has errors or exception
+            DocGenerator-->>DocGenerator: Add error message and retry
+        else Result is successful
+            Result-->>DocGenerator: Return the result
+        end
+    end
+
+    alt pngMethodFile exists
+        alt inlineMermaid is false
+            DocGenerator->>markdownBuilder: Append the diagram as an image
+        else inlineMermaid is true
+            DocGenerator->>markdownBuilder: Append the mermaid content
+        end
+    else pngMethodFile does not exist
+        Note over DocGenerator, FileUtils, Result: File does not exist
+    end
+
+    System-->>searchNewsFunc: Return from searchNewsFunc

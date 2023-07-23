@@ -1,0 +1,33 @@
+sequenceDiagram
+    title UML sequence diagram for readFile method
+
+    participant FileUtils
+    participant File
+    participant IOException
+    participant RuntimeException
+    participant Files
+
+    activate FileUtils
+    activate File
+
+    Note right of FileUtils: readFile(file)
+
+    FileUtils-->>File: toPath()
+    activate Files
+
+    FileUtils->>File: readString()
+    activate IOException
+
+    alt File exists
+        File-->>Files: readString(Path)
+        Files-->>FileUtils: string content
+    else File does not exist
+        IOException-->>FileUtils: exception
+        activate RuntimeException
+        RuntimeException->>FileUtils: exception
+    end
+
+    deactivate Files
+    deactivate IOException
+    deactivate File
+    deactivate FileUtils

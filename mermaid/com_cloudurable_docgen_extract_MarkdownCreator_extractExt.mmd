@@ -1,0 +1,16 @@
+sequenceDiagram
+    title UML Sequence Diagram - extractExt Method
+
+    participant MarkdownCreator
+
+    Note right of MarkdownCreator: Input: fileName
+    MarkdownCreator ->> MarkdownCreator: extractExt(fileName)
+    alt Index found
+        MarkdownCreator ->> MarkdownCreator: lastIndexOf('.')
+        MarkdownCreator ->> MarkdownCreator: fileName.lastIndexOf('.')
+        MarkdownCreator ->> MarkdownCreator: indexOfLastDot
+    else Index not found
+        MarkdownCreator ->> MarkdownCreator: return fileName
+    end
+    MarkdownCreator ->> MarkdownCreator: fileName.substring(indexOfLastDot + 1)
+    MarkdownCreator -->> MarkdownCreator: Output: extension

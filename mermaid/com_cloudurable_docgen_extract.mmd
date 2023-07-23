@@ -1,0 +1,23 @@
+---
+title: Package com.cloudurable.docgen.extract
+---
+
+classDiagram
+    class FileUtils
+    class MarkdownCreator
+    class FileVisitor
+    class ProjectCreator
+
+    MarkdownCreator "1" o-- "*" FileUtils
+    ProjectCreator "1" o-- "2" FileUtils
+    ProjectCreator <-- FileVisitor
+
+    class MarkdownCreator{
+        -Set<String> allowedExtensions
+        -Map<String, String> extToLang
+        -Set<String> ignoreDirectories
+    }
+    class ProjectCreator{
+        -String DIR_MARKER
+        -String FILE_MARKER
+    }

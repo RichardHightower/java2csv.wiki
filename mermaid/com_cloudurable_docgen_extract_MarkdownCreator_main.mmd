@@ -1,0 +1,72 @@
+sequenceDiagram
+    participant com.cloudurable.docgen.extract.MarkdownCreator
+    participant File
+    participant StringBuilder
+    participant FileVisitor
+    participant FileVisitorBuilder
+    participant walkDir
+    participant rootDir
+    participant outputFile
+    participant visitor
+    participant extToLang
+    participant extractExt
+    participant readFile
+    participant writeFile
+    
+    Note right of com.cloudurable.docgen.extract.MarkdownCreator: main method
+    
+    com.cloudurable.docgen.extract.MarkdownCreator->>rootDir: Create rootDir object
+    
+    com.cloudurable.docgen.extract.MarkdownCreator->>outputFile: Create outputFile object
+    
+    Note right of com.cloudurable.docgen.extract.MarkdownCreator: FileVisitor implementation
+    
+    com.cloudurable.docgen.extract.MarkdownCreator->>visitor: Create visitor object
+    
+    com.cloudurable.docgen.extract.MarkdownCreator->>walkDir: Invoke walkDir
+    
+    walkDir->>rootDir: Process rootDir
+    
+    walkDir-->>rootDir: Successful processing
+    
+    walkDir->>visitor: Invoke visitDir
+    
+    visitor->>dir: Process dir
+    
+    visitor-->>visitor: Update builder
+    
+    walkDir->>visitor: Invoke visitFile
+    
+    visitor->>file: Process file
+    
+    visitor-->>visitor: Update builder
+    
+    visitor-->>visitor: Update fileType
+    
+    visitor->>file: Invoke extractExt
+    
+    extractExt-->>file: Get file name
+    
+    Note right of extractExt: Get file extension
+    
+    extractExt-->>extToLang: Get language mapping
+    
+    Note right of extToLang: Mapping of file extensions to programming languages
+    
+    visitor-->>file: Invoke readFile
+    
+    readFile-->>file: Read file contents
+    
+    visitor-->>visitor: Append file contents to builder
+    
+    visitor-->>outputFile: Invoke writeFile
+    
+    writeFile-->>outputFile: Write contents to file
+    
+    com.cloudurable.docgen.extract.MarkdownCreator->>visitor: Get visitor contents
+    
+    com.cloudurable.docgen.extract.MarkdownCreator-->>outputFile: Write visitor contents to outputFile
+    
+    Note right of com.cloudurable.docgen.extract.MarkdownCreator: Exception handling
+    
+    com.cloudurable.docgen.extract.MarkdownCreator-->>Exception: Print stack trace

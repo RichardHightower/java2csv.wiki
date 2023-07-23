@@ -1,0 +1,30 @@
+sequenceDiagram
+  title UML Sequence Diagram: writeFile method in com.cloudurable.docgen.extract.FileUtils class
+
+  participant FileUtils
+  participant Files
+  participant File
+
+  Note left of FileUtils: Create instance of \nFileUtils class
+
+  FileUtils->FileUtils: writeFile(file, content)
+
+  Note over FileUtils: Write content \nto file
+
+  FileUtils->Files: writeString(file.toPath(), content)
+
+  Note over Files: Write content \nto file path
+
+  Files->File: toPath()
+
+  Note right of File: Get file path
+
+  File-->>Files: file path
+
+  Files-->>FileUtils: content written \nto file
+
+  Note over FileUtils: Handling exception \nin case of error
+
+  alt Error Handling
+    FileUtils-->>FileUtils: throw RuntimeException(e)
+  end

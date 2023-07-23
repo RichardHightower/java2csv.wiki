@@ -1,0 +1,37 @@
+sequenceDiagram
+    title UML Sequence Diagram: handleFile Method
+
+    participant OutputDir as "outputDir"
+    participant ProjectCreator as "ProjectCreator"
+    participant File as "File"
+    participant LinkedTransferQueue as "LinkedTransferQueue"
+    participant StringBuilder as "StringBuilder"
+
+    OutputDir->>ProjectCreator: handleFile(outputDir, fileName, lines)
+    ProjectCreator->>File: constructor(outputDir, fileName)
+    ProjectCreator->>LinkedTransferQueue: poll()
+    alt line != null
+        ProjectCreator-->>LinkedTransferQueue: line
+        alt line.startsWith("")
+            loop
+                ProjectCreator-->>LinkedTransferQueue: poll()
+                ProjectCreator--x LinkedTransferQueue: break
+            end
+        else
+            loop line != null
+                alt line.startsWith("")
+                    ProjectCreator-->>LinkedTransferQueue: line
+                    ProjectCreator--x LinkedTransferQueue: break
+                else
+                    ProjectCreator-->>LinkedTransferQueue: line
+                    ProjectCreator-->>StringBuilder: append(line + '\\n')
+                    ProjectCreator-->>LinkedTransferQueue: poll()
+                end
+            end
+            ProjectCreator-->>File: constructor(outputDir, fileName)
+            ProjectCreator->>File: writeFile(outputFile, builder.toString())
+        end
+    else
+        ProjectCreator-->>File: constructor(outputDir, fileName)
+        ProjectCreator-->>File: writeFile(outputFile, "")
+    end
