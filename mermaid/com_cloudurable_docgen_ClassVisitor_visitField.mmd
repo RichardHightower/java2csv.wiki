@@ -1,22 +1,21 @@
 sequenceDiagram
-    title UML Sequence Diagram for visitField method in com.cloudurable.docgen.ClassVisitor
-
     participant ClassVisitor
     participant JavaItem
     participant FieldDeclaration
-
-    ClassVisitor->>FieldDeclaration: visitField(parent: JavaItem, field: FieldDeclaration)
-    FieldDeclaration->>ClassVisitor: extractJavaDoc(field.toString()): parts[]
-    Note right of ClassVisitor: Extract JavaDoc from field.toString()
-    ClassVisitor->>JavaItem: javaDoc = parts[0]
-    ClassVisitor->>JavaItem: code = parts[1]
-    Note right of ClassVisitor: Create new JavaItem
-    ClassVisitor->>JavaItem: JavaItem.builder()
-    ClassVisitor->>JavaItem: type = JavaItemType.FIELD
-    ClassVisitor->>JavaItem: name = parent.getName() + fieldName(field)
-    ClassVisitor->>JavaItem: simpleName = fieldName(field)
-    ClassVisitor->>JavaItem: definition = code
-    ClassVisitor->>JavaItem: javadoc = javaDoc
-    ClassVisitor->>JavaItem: parent = parent
-    Note right of ClassVisitor: Add javaItem to javaItems collection
-    ClassVisitor->>JavaItem: javaItems.add(javaItem)
+    
+    activate ClassVisitor
+    ClassVisitor->>ClassVisitor: visitField(parent, field)
+    alt Extract JavaDoc and code
+        activate FieldDeclaration
+        ClassVisitor->>FieldDeclaration: field.toString()
+        FieldDeclaration-->>ClassVisitor: parts[]
+        deactivate FieldDeclaration
+        Note right of ClassVisitor: Create JavaItem
+        activate JavaItem
+        ClassVisitor->>JavaItem: JavaItem.builder()
+        JavaItem-->>ClassVisitor: javaItem
+        deactivate JavaItem
+        Note right of ClassVisitor: Add to list
+        ClassVisitor->>ClassVisitor: javaItems.add(javaItem)
+    end
+    deactivate ClassVisitor

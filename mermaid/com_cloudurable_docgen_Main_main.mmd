@@ -1,34 +1,47 @@
 sequenceDiagram
-    participant Main
+    participant Main as "com.cloudurable.docgen.Main"
     participant ExecutorService
-    participant DocGenerator
     participant CountDownLatch
-    participant IOException
-    participant Exception
-    participant TimeUnit
-
-    Main->ExecutorService: Create newCachedThreadPool
-    ExecutorService->>DocGenerator: Submit task 1
-    ExecutorService->>DocGenerator: Submit task 2
-    ExecutorService->>DocGenerator: Submit task 3
-    ExecutorService->>CountDownLatch: Await for completion
-    CountDownLatch->>TimeUnit: Await for 5 hours
-    DocGenerator->IOException: Handle IOException
-    DocGenerator->Exception: Handle Exception
-    CountDownLatch-->>Main: Decrease count
-    CountDownLatch-->>Main: Decrease count
-    CountDownLatch-->>Main: Decrease count
-    CountDownLatch-->>ExecutorService: Count down
-    DocGenerator->>DocGenerator: Generate image if missing
-    Main-->>IOException: Handle Exception
-    Main-->>Exception: Handle Exception
-
-    Note right of Main: Create ExecutorService\nand CountDownLatch
-    Note over DocGenerator: Task 1\n(genDesignDoc)
-    Note over DocGenerator: Task 2\n(genImprovements)
-    Note over DocGenerator: Task 3\n(generateMissingJavaDoc)
-    Note left of CountDownLatch: Decrease count\non completion
-    Note over DocGenerator: Handle\nIOException
-    Note over DocGenerator: Handle\nException
-    Note over Main: Handle\nIOException
-    Note over Main: Handle\nException
+    participant DocGenerator
+    
+    Main-->>ExecutorService: Submit task 1
+    ExecutorService->>DocGenerator: Invoke genDesignDoc()
+    loop in ExecutorService
+        alt Task 1 completed
+            ExecutorService->>CountDownLatch: Decrement count
+        else Task 1 failed
+            ExecutorService->>DocGenerator: Handle exception
+        end
+    end
+    
+    Main-->>ExecutorService: Submit task 2
+    ExecutorService->>DocGenerator: Invoke genImprovements()
+    loop in ExecutorService
+        alt Task 2 completed
+            ExecutorService->>CountDownLatch: Decrement count
+        else Task 2 failed
+            ExecutorService->>DocGenerator: Handle exception
+        end
+    end
+    
+    Main-->>ExecutorService: Submit task 3
+    ExecutorService->>DocGenerator: Invoke generateMissingJavaDoc()
+    loop in ExecutorService
+        alt Task 3 completed
+            ExecutorService->>CountDownLatch: Decrement count
+        else Task 3 failed
+            ExecutorService->>DocGenerator: Handle exception
+        end
+    end
+    
+    Main->>CountDownLatch: Await completion
+    CountDownLatch-->>Main: Notify completion
+    
+    Main->>DocGenerator: Invoke genImageIfMissing()
+    DocGenerator->>ExecutorService: Shutdown
+    
+    Note right of Main: Exception handling
+    
+    Note over ExecutorService, DocGenerator: Task execution
+    
+    title UML Sequence Diagram for main() in com.cloudurable.docgen.Main

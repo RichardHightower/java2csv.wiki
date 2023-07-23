@@ -1,10 +1,10 @@
 ---
-title: Package DocGen (com.cloudurable.docgen)
+title: Package com.cloudurable.docgen
 ---
 
 classDiagram
     class ClassVisitor {
-        -static final Pattern JAVA_DOC_REGEX
+        -Pattern JAVA_DOC_REGEX
         -List<JavaItem> javaItems
         -CompilationUnit compilationUnit
     }
@@ -25,12 +25,13 @@ classDiagram
     }
 
     class DocGenerator {
-        -static String PRODUCT_MANAGER
+        -String PRODUCT_MANAGER
         -String inputDirectoryPath
         -String outputFile
         -boolean inlineMermaid
+        -boolean useExistingMermaidIfFound
     }
 
-    ClassVisitor <|-- Main: extends
+    ClassVisitor "1" --|> VoidVisitorAdapter
     ClassVisitor "1" o-- "*" JavaItem: has-many
-    DocGenerator "1" o-- "*" JavaItem: has-many
+    JavaItem o-- JavaItem: has-a

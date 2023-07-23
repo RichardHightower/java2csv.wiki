@@ -1,23 +1,19 @@
 sequenceDiagram
-    participant DocGenerator
-    participant StringBuilder
-    participant String
-
-    Note over DocGenerator: extractSequenceDiagram(mermaidCode: String)
-    
-    DocGenerator->StringBuilder: create new StringBuilder
-    DocGenerator->String: remove "mermaid" tags from mermaidCode
-    
-    loop for each line in lines
-        alt line starts with "sequenceDiagram"
-            DocGenerator->StringBuilder: append line to extractedCode
-        else line is not empty and starts with a space
-            DocGenerator->StringBuilder: append line to extractedCode
-        else line is empty or does not start with a space
-            DocGenerator->StringBuilder: append newline to extractedCode
+    participant com.cloudurable.docgen.DocGenerator as DocGenerator
+    Note right of DocGenerator: A note
+    DocGenerator->>com.cloudurable.docgen.DocGenerator: Synchronous message
+    com.cloudurable.docgen.DocGenerator-->DocGenerator: Asynchronous message
+    com.cloudurable.docgen.DocGenerator->>DocGenerator: Response message
+    DocGenerator-->>com.cloudurable.docgen.DocGenerator: Asynchronous response message
+    Note left of com.cloudurable.docgen.DocGenerator: Another note
+    loop Loop example
+        alt Alternative example
+            DocGenerator->>com.cloudurable.docgen.DocGenerator: Option 1
+        else Option 2
+            break when the booking process fails
+                API-->Consumer: show failure
+            end
         end
+        DocGenerator->>com.cloudurable.docgen.DocGenerator: Loop message
     end
-
-    StringBuilder->String: convert extractedCode to string
-    String->String: trim leading and trailing whitespace
-    String->DocGenerator: return extracted sequence diagram code
+    title Sequence diagram for extractSequenceDiagram method
