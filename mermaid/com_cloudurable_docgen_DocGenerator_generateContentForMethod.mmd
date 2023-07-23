@@ -1,0 +1,43 @@
+sequenceDiagram
+    title UML Sequence Diagram - generateContentForMethod
+
+    participant DocGenerator
+    participant StringBuilder
+    participant JavaItem
+    participant String
+    participant Exception
+    participant chat
+
+    DocGenerator->>String: generateContentForMethod(title, direction, markdownBuilder, javaClass, javaMethod, outputFormat)
+    String->>StringBuilder: append(user)
+    StringBuilder->>String: format(user, direction, javaMethod, javaClass)
+    String->>DocGenerator: chat(user, system)
+    DocGenerator->>String: format(system, outputFormat)
+    String->>StringBuilder: append(system)
+
+    alt output is not blank
+        DocGenerator-->>boolean: isBlank(output)
+        boolean-->>DocGenerator: false
+        DocGenerator->>StringBuilder: append("
+
+
+        DocGenerator->>StringBuilder: append("
+
+
+    else output is blank
+        DocGenerator-->>boolean: isBlank(output)
+        boolean-->>DocGenerator: true
+        loop for(i=0; i<3; i++)
+            alt Exception occurred
+                DocGenerator->>Exception: catch(Exception ex)
+            end
+        end
+        DocGenerator->>StringBuilder: append("
+
+
+        DocGenerator->>StringBuilder: append("
+
+
+    end
+
+    DocGenerator->>Exception: e.printStackTrace()

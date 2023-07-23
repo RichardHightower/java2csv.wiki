@@ -1,107 +1,96 @@
 sequenceDiagram
+    title genBusinessRules Method
+
     participant DocGenerator
     participant File
-    participant FileVisitor
-    participant JavaItem
-    participant Map
     participant List
+    participant Map
     participant StringBuilder
     participant Files
+    participant IOException
     participant IllegalStateException
 
-    Note right of DocGenerator: Process genBusinessRules()
+    Note over DocGenerator: Caller
 
-    activate DocGenerator
-    DocGenerator->>File: Create outputDir
-    activate File
-    File->>File: Create parentDir
-    activate File
-    File-->DocGenerator: outputDir
-    deactivate File
-    Note over DocGenerator: Create outputDir
+    DocGenerator->>File: new File(String, String)
+    File->>File: getCanonicalFile()
+    File-->>DocGenerator: File
 
-    DocGenerator->>File: Create directory file
-    activate File
-    File-->File: Create file
-    File-->DocGenerator: dir
-    deactivate File
-    activate File
-    DocGenerator->>File: Check if directory exists
-    File-->File: Check if file exists
-    File-->DocGenerator: exists
-    DocGenerator->>File: Check if directory is a directory
-    File-->File: Check if file is a directory
-    File-->DocGenerator: isDirectory
-    deactivate File
+    DocGenerator->>File: exists()
+    File-->>DocGenerator: boolean
 
-    Note left of DocGenerator: Another note
+    DocGenerator->>File: isDirectory()
+    File-->>DocGenerator: boolean
 
-    alt Directory exists and is a directory
-        activate DocGenerator
-        DocGenerator->>DocGenerator: Generate all
-        Note over DocGenerator: Generate all output to outputDir
+    Note over DocGenerator, IllegalStateException: Directory exists?
 
-        activate DocGenerator
-        DocGenerator->>DocGenerator: Scan directory
-        activate FileVisitor
-        DocGenerator->>FileVisitor: Get canonical file
-        FileVisitor-->DocGenerator: dir
-        deactivate FileVisitor
-        DocGenerator-->DocGenerator: List of JavaItems
-        activate Map
-        activate List
-        DocGenerator->>Map: Map package to class definitions
-        activate JavaItem
-        Map-->JavaItem: scanDirectory
-        JavaItem-->Map: javaItems
-        deactivate JavaItem
-        Map-->>DocGenerator: classNameByPackage
-        deactivate List
-        deactivate Map
+    alt Directory exists
+        DocGenerator->>File: mkdirs()
 
-        Note over DocGenerator: Iterate over classNameByPackage
-        loop for each entry in classNameByPackage
-            activate DocGenerator
-            DocGenerator-->>String: packageName
-            activate String
-            String->>String: Replace "."
-            String-->>DocGenerator: packageName
-            deactivate String
-            DocGenerator-->>String: markdownForPackage
-            activate File
-            String->>File: Create markdown file
-            File-->>DocGenerator: markdownFileForPackage
-            deactivate File
-            DocGenerator->>File: Check if markdown file exists
-            File-->>DocGenerator: exists
-            activate StringBuilder
-            DocGenerator->>StringBuilder: markdownBuilder
-            activate DocGenerator
-            DocGenerator->>StringBuilder: Append package header
-            activate FileVisitor
-            DocGenerator->>FileVisitor: Create class stream
-            activate DocGenerator
-            DocGenerator->>StringBuilder: Append class header
-            activate FileVisitor
-            DocGenerator->>FileVisitor: Create method filter
-            activate DocGenerator
-            DocGenerator->>StringBuilder: Append method code listing
-            activate DocGenerator
-            DocGenerator->>StringBuilder: Generate markdown content for method
-            activate Files
-            Files-->>DocGenerator: Write markdown file
-            deactivate Files
-            deactivate DocGenerator
-        end
+        DocGenerator->>File: new File(String, String)
+        File->>File: getParentFile()
+        File->>File: getCanonicalFile()
+        File->>File: mkdirs()
 
-        deactivate DocGenerator
-    else Directory does not exist or is not a directory
-        activate DocGenerator
-        DocGenerator->>IllegalStateException: Throw exception
-        activate IllegalStateException
-        IllegalStateException-->>DocGenerator: Exception message
-        deactivate IllegalStateException
-        deactivate DocGenerator
+        DocGenerator->>File: mkdirs()
+
+        DocGenerator->>File: new File(String, String)
+        File->>File: getParentFile()
+        File->>File: getCanonicalFile()
+
+        DocGenerator->>File: exists()
+        File-->>DocGenerator: boolean
+
+        DocGenerator->>List: scanDirectory(File)
+        List-->>DocGenerator: List<JavaItem>
+
+        DocGenerator->>Map: mapPackageToClassDefs(List<JavaItem>)
+        Map-->>DocGenerator: Map<String, List<String>>
+
+        Map->>Map: entrySet()
+        Map-->>Map: Stream<Map.Entry<String, List<String>>>
+
+        Map->>Map: forEach(entry -> {
+            final String packageName = entry.getKey();
+            final String markdownForPackage = packageName.replace(".", "_") + "-biz.md";
+            File markdownFileForPackage = new File(outputDir, markdownForPackage);
+            if (markdownFileForPackage.exists()) {
+                return;
+            }
+            final StringBuilder markdownBuilder = new StringBuilder();
+            markdownBuilder.append("# Package ").append(packageName).append("\n");
+
+            createClassStream(javaItems, packageName).forEach(javaClass -> {
+                markdownBuilder.append("## Class ").append(javaClass.getSimpleName()).append("\n");
+
+                createMethodFilter(javaItems, javaClass).forEach(javaMethod -> {
+                    methodCodeListingJava(markdownBuilder, javaMethod);
+                    generateMarkdownContentForMethod("Concepts", PRODUCT_MANAGER + "As an product manager writing docs list any business concepts or domain objects found in this code", markdownBuilder, javaClass, javaMethod);
+                });
+            });
+
+            try {
+                Files.write(markdownFileForPackage.toPath(), markdownBuilder.toString().getBytes(StandardCharsets.UTF_8));
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        });
+
+        DocGenerator-->>Map: void
+        Map-->>DocGenerator: void
+
+        DocGenerator->>IllegalStateException: new IllegalStateException(String)
+        IllegalStateException-->>DocGenerator: Exception
+
+    else Directory does not exist
+        DocGenerator->>IllegalStateException: new IllegalStateException(String)
+        IllegalStateException-->>DocGenerator: Exception
+
     end
-    deactivate DocGenerator
-    Note over DocGenerator: End of method
+
+    Note over DocGenerator: Exception handling
+
+    DocGenerator->>Files: write(Path, byte[])
+    Files-->>DocGenerator: void
+
+    Note over DocGenerator: End

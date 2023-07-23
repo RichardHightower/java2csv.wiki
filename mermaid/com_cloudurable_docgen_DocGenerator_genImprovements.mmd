@@ -1,66 +1,80 @@
 sequenceDiagram
-    title UML Sequence Diagram for genImprovements method
-
     participant DocGenerator
-    participant outputDirectory
-    participant inputFile
-    participant classNameByPackage
-    participant javaItems
-    participant inputStream
-    participant markdownBuilder
-    participant methodMarkdownBuilder
-    participant chatMethod
+    participant File
+    participant List
+    participant Map
+    participant StringBuilder
+    participant Files
+    participant IOException
 
-    Note left of DocGenerator: 1. Create\n output directory
-    DocGenerator->>outputDirectory: Create "improve" directory
-    
-    Note left of DocGenerator: 2. Check input directory
-    DocGenerator->>inputFile: Check if inputDirectoryPath exists and is a directory
-    alt input directory exists
-        inputFile-->>DocGenerator: True
-    else input directory does not exist
-        inputFile-->>DocGenerator: False
-        DocGenerator-->>DocGenerator: Throws Exception
-    end
-    
-    Note left of DocGenerator: 3. Generate all files
-    DocGenerator->>DocGenerator: Call generateAll method
-    
-    Note left of DocGenerator: 4. Scan input directory
-    DocGenerator->>inputFile: Scan inputDirectoryPath
-    inputFile-->>DocGenerator: List of javaItems
-    
-    Note left of DocGenerator: 5. Map class names to packages
-    DocGenerator->>classNameByPackage: Map class names\n to packages
-    
-    Note left of DocGenerator: 6. Iterate over each class
-    loop for each package
-        DocGenerator-->>classNameByPackage: Get package name and class names
-        DocGenerator->>outputDirectory: Create markdown file\n with package name
-        outputDirectory-->>DocGenerator: Markdown file created
-        DocGenerator->>markdownBuilder: Append markdown\n header for package name
-        
-        loop for each class in package
-            DocGenerator-->>javaItems: Get class definitions
-            DocGenerator->>markdownBuilder: Append markdown\n header for class name
-            DocGenerator->>methodMarkdownBuilder: Create method filter
-            DocGenerator-->>javaItems: Get methods for class
-            
-            loop for each method in class
-                DocGenerator->>markdownBuilder: Append code listing\n for method
-                DocGenerator->>methodMarkdownBuilder: Generate markdown\n content for method
-                DocGenerator->>chatMethod: Summarize method content
-                chatMethod-->>DocGenerator: Output as markdown
-                alt output is not blank
-                    chatMethod-->>DocGenerator: Output not blank
-                    DocGenerator->>markdownBuilder: Append output
-                else output is blank
-                    chatMethod-->>DocGenerator: Output blank
-                    DocGenerator->>markdownBuilder: Append method content
-                end
+    Note right of DocGenerator: A note
+
+    DocGenerator->File: outputDir.mkdirs()
+    File->File: new File(outputFile).getParentFile()
+    File->File: "improve"
+    File->File: outputDir
+    note right of File: outputDir created
+    File->File: outputDir.mkdirs()
+
+    DocGenerator->File: new File(inputDirectoryPath).getCanonicalFile()
+    File->File: dir.exists()
+    File->File: dir.isDirectory()
+
+    alt Directory exists and is a directory
+        DocGenerator->DocGenerator: generateAllImprovements(outputDir)
+
+        DocGenerator->DocGenerator: scanDirectory(dir)
+        DocGenerator->List: javaItems
+
+        DocGenerator->DocGenerator: mapPackageToClassDefs(javaItems)
+        DocGenerator->Map: classNameByPackage
+
+        classNameByPackage->classNameByPackage: entrySet()
+        classNameByPackage->classNameByPackage: stream()
+
+        classNameByPackage->Map: entry.getKey()
+        classNameByPackage->Map: entry.getValue()
+        note right of classNameByPackage: Iterate through package names
+
+        classNameByPackage->DocGenerator: packageName
+        classNameByPackage->String: packageName.replace(".", "_")
+        classNameByPackage->String: "-improve.md"
+        classNameByPackage->File: markdownFileForPackage
+
+        classNameByPackage->File: markdownFileForPackage.exists()
+        alt File already exists
+            classNameByPackage->classNameByPackage: return
+        else File does not exist
+            classNameByPackage->StringBuilder: markdownBuilder
+            classNameByPackage->StringBuilder: append("# Package ").append(packageName)
+            classNameByPackage->StringBuilder: createClassStream(javaItems, packageName)
+            classNameByPackage->forEach: javaClass
+
+            classNameByPackage->StringBuilder: markdownBuilder
+            classNameByPackage->StringBuilder: append("## Class ").append(javaClass.getSimpleName())
+
+            classNameByPackage->StringBuilder: createMethodFilter(javaItems, javaClass)
+            classNameByPackage->forEach: javaMethod
+
+            classNameByPackage->DocGenerator: methodCodeListingJava(markdownBuilder, javaMethod)
+            classNameByPackage->StringBuilder: methodMarkdownBuilder
+
+            classNameByPackage->StringBuilder: generateMarkdownContentForMethod("Improvements", "As a software engineer writing docs, list areas of improvements", methodMarkdownBuilder, javaClass, javaMethod)
+            classNameByPackage->StringBuilder: generateMarkdownContentForMethod("Bugs", "As a software engineer writing docs, list any bugs or issues you see", methodMarkdownBuilder, javaClass, javaMethod)
+            classNameByPackage->StringBuilder: generateMarkdownContentForMethod("Coding Style", "As a software engineer who is an expert of programming style and best practices, list any issues you see", methodMarkdownBuilder, javaClass, javaMethod)
+            classNameByPackage->DocGenerator: chat("Summarize these into a single list with one header level 2 called improvements: " + methodMarkdownBuilder, "output should be markdown")
+
+            alt Output not blank
+                classNameByPackage->System.out: println(output)
+                classNameByPackage->StringBuilder: append(output)
+            else Output is blank
+                classNameByPackage->StringBuilder: append(methodMarkdownBuilder)
             end
-            
-            DocGenerator->>outputDirectory: Write markdown content to file
-            outputDirectory-->>DocGenerator: Markdown file written
+
         end
+
+        classNameByPackage->Files: Files.write(markdownFileForPackage.toPath(), markdownBuilder.toString().getBytes(StandardCharsets.UTF_8))
+
+    else Directory does not exist or is not a directory
+        DocGenerator->Exception: throw new IllegalStateException
     end

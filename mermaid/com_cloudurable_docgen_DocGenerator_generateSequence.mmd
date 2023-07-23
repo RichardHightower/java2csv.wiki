@@ -1,7 +1,7 @@
 sequenceDiagram
-    participant DocGenerator
-    participant FileUtils
-    participant Result
+    participant DocGenerator as "Doc Generator"
+    participant FileUtils as "File Utils"
+    participant Result as "Result"
 
     Note right of DocGenerator: A note
 
@@ -32,3 +32,16 @@ sequenceDiagram
     else pngMethodFile does not exist
         Note over DocGenerator, FileUtils, Result: File does not exist
     end
+
+
+
+
+
+  - `DocGenerator`: Represents the document generator.
+  - `FileUtils`: Represents the utility class for file operations.
+  - `Result`: Represents the result of the document generation process.
+
+
+  1. `DocGenerator` writes a file using `FileUtils`.
+  2. `DocGenerator` runs the Mmdc (Mermaid Compiler) using `Result`.
+  3. `Result` provides the result back to `DocGenerator`.

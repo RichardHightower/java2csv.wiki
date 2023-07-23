@@ -1,96 +1,62 @@
 sequenceDiagram
-    participant DocGenerator
-    participant File
-    participant outputDir
-    participant mermaidDir
-    participant imagesDir
-    participant FileUtils
-    participant files
-    participant imageFiles
-    participant mermaidFile
-    participant mermaidContent
-    participant error
-    participant i
-    participant Result
-    participant result
+    title com.cloudurable.docgen.DocGenerator.genImageIfMissing()
 
-    Note right of DocGenerator: genImageIfMissing()
+    participant DG as DocGenerator
+    participant FU as FileUtils
+    participant C as Chat
+    participant API as ExternalAPI
+    participant CONSUMER as ImageConsumer
 
-    DocGenerator->File: outputFile
-    File->outputDir: getParentFile()
-    outputDir->mermaidDir: new File(outputDir, "mermaid")
-    outputDir->imagesDir: new File(outputDir, "images")
-    mermaidDir->files: listFiles()
-    files-->>DocGenerator: files
+    DG->>FU: Get parent directory of outputFile
+    FU-->>DG: outputDir
 
-    Note over DocGenerator: files != null?
+    DG->>FU: Create a directory named "mermaid" in outputDir
+    FU-->>DG: mermaidDir
 
-    DocGenerator->FileUtils: readFile(mermaidFile)
+    DG->>FU: Create a directory named "images" in outputDir
+    FU-->>DG: imagesDir
 
-    loop for each file in files
-        files->File: getName()
-        mermaidDir->imageFile: replace(".mmd", ".png")
-        File->imageFiles: add(imageFile)
+    DG->>FU: List all files in mermaidDir with ".mmd" extension
+    FU-->>DG: files
+
+    alt files is not null
+        DG->>DG: Create a list of image files corresponding to mermaid files
+        Note over DG: Replace .mmd with .png in each filename
+        DG-->>DG: imageFiles
+
+        DG->>imageFiles: Iterate over the imageFiles
+        loop for each imageFile
+            DG->>FU: Get corresponding mermaid file
+            FU-->>DG: mermaidFile
+
+            DG->>FU: Read content from mermaidFile
+            FU-->>DG: mermaidContent
+
+            DG->>FU: Check if mermaidFile is newer than imageFile
+            FU-->>DG: isNewer
+
+            alt isNewer is true
+                DG->>C: chat with error message
+                Note over DG: "output format is a mermaid sequence diagram. Do not put any other content in the response beside the fixed mermaid file"
+                DG-->>C: "output should be in mermaid format"
+                C-->>DG: mermaidContent
+
+                DG->>DG: Extract sequence diagram from mermaidContent
+                DG-->>DG: extractedSequenceDiagram
+
+                DG->>FU: Write extractedSequenceDiagram to mermaidFile
+                FU-->>DG: success
+            else
+                Note over DG: The image file is up-to-date. No need to regenerate.
+            end
+
+            DG->>API: Run mmdc to convert mermaidFile to imageFile
+            API-->>CONSUMER: Result
+            CONSUMER-->>DG: Result
+            DG-->>imageFiles: Iterate to the next imageFile
+        end
+
+        Note over DG: All image files have been processed
+    else
+        Note over DG: No files with ".mmd" extension found in the mermaid directory.
     end
-
-    imageFiles-->>DocGenerator: imageFiles
-
-    Note over DocGenerator: forEach imageFile
-
-    DocGenerator->File: getName()
-    mermaidDir->mermaidFile: replace(".png", ".mmd")
-    mermaidFile->FileUtils: readFile(mermaidFile)
-    mermaidFile->imageFile: lastModified()
-    imageFile->mermaidFile: lastModified()
-
-    Note right of DocGenerator: mermaidFile.lastModified() > imageFile.lastModified()?
-
-    Note over DocGenerator: Regenerating imageFile
-
-    Note over DocGenerator: for i = 0 to 2
-
-    Note right of DocGenerator: error.isBlank()?
-
-    error->DocGenerator: chat(error, "output format is a mermaid sequence diagram...")
-    error->DocGenerator: get()
-    error->DocGenerator: extractSequenceDiagram(mermaidContent)
-    error->FileUtils: writeFile(mermaidFile, mermaidContent)
-    
-    Note over DocGenerator: try-catch block
-
-    mermaidFile->result: runMmdc(mermaidFile, imageFile)
-    
-    Note over DocGenerator: if result.result == 0
-
-    Note over DocGenerator: SUCCESS!
-    
-    Note over DocGenerator: break
-
-    Note over DocGenerator: error is not blank
-
-    Note over DocGenerator: for i = 0 to 2
-
-    Note right of DocGenerator: error.isBlank()?
-    
-    error->DocGenerator: chat(error, "output format is a mermaid sequence diagram...")
-    error->DocGenerator: get()
-    error->DocGenerator: extractSequenceDiagram(mermaidContent)
-    error->FileUtils: writeFile(mermaidFile, mermaidContent)
-    
-    Note over DocGenerator: try-catch block
-
-    mermaidFile->result: runMmdc(mermaidFile, imageFile)
-    
-    Note over DocGenerator: if result.result == 0
-
-    Note over DocGenerator: SUCCESS!
-    
-    Note over DocGenerator: break
-
-    DocGenerator-->imageFile: "Regenerating " + imageFile
-    
-    Note over DocGenerator: end of forEach imageFile
-
-    files->DocGenerator: null
-
-    Note over DocGenerator: end of if(files != null)
