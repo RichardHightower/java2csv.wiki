@@ -2,6 +2,9 @@ sequenceDiagram
     participant DocGenerator as "Doc Generator"
     participant FileUtils as "File Utils"
     participant Result as "Result"
+    participant markdownBuilder as "Markdown Builder"
+    participant System as "System"
+    participant searchNewsFunc as "searchNewsFunc"
 
     Note right of DocGenerator: A note
 
@@ -33,15 +36,16 @@ sequenceDiagram
         Note over DocGenerator, FileUtils, Result: File does not exist
     end
 
-
-
-
+    System-->>searchNewsFunc: return
 
   - `DocGenerator`: Represents the document generator.
   - `FileUtils`: Represents the utility class for file operations.
   - `Result`: Represents the result of the document generation process.
-
+  - `markdownBuilder`: Represents the markdown builder.
+  - `System`: Represents the system.
+  - `searchNewsFunc`: Represents the search news function.
 
   1. `DocGenerator` writes a file using `FileUtils`.
   2. `DocGenerator` runs the Mmdc (Mermaid Compiler) using `Result`.
   3. `Result` provides the result back to `DocGenerator`.
+  4. `System` returns from `searchNewsFunc` with a value.

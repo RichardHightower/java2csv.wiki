@@ -8,6 +8,13 @@ sequenceDiagram
     participant Exception
     participant chat
 
+    activate DocGenerator
+    activate StringBuilder
+    activate JavaItem
+    activate String
+    activate Exception
+    activate chat
+
     DocGenerator->>String: generateContentForMethod(title, direction, markdownBuilder, javaClass, javaMethod, outputFormat)
     String->>StringBuilder: append(user)
     StringBuilder->>String: format(user, direction, javaMethod, javaClass)
@@ -18,26 +25,27 @@ sequenceDiagram
     alt output is not blank
         DocGenerator-->>boolean: isBlank(output)
         boolean-->>DocGenerator: false
-        DocGenerator->>StringBuilder: append("
-
-
-        DocGenerator->>StringBuilder: append("
-
+        DocGenerator->>StringBuilder: append("return")
 
     else output is blank
         DocGenerator-->>boolean: isBlank(output)
         boolean-->>DocGenerator: true
-        loop for(i=0; i<3; i++)
+        loop for i=0 to 2
             alt Exception occurred
                 DocGenerator->>Exception: catch(Exception ex)
+            else No exception
+                DocGenerator-->>StringBuilder: append("exception occurred")
             end
         end
-        DocGenerator->>StringBuilder: append("
-
-
-        DocGenerator->>StringBuilder: append("
-
+        DocGenerator->>StringBuilder: append("return")
 
     end
 
-    DocGenerator->>Exception: e.printStackTrace()
+    deactivate Exception
+    docGenerator->>Exception: e.printStackTrace()
+
+    deactivate chat
+    deactivate String
+    deactivate StringBuilder
+    deactivate JavaItem
+    deactivate DocGenerator
