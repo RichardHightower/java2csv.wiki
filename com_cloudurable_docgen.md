@@ -3385,87 +3385,52 @@ The `genBusinessRules` method in the `DocGenerator` class is used to generate do
 
 ```mermaid
 sequenceDiagram
-    title genBusinessRules Method
+    title com.your.package.ClassName.genBusinessRules()
 
-    participant DocGenerator as DocGenerator
-    participant File as File
-    participant List as List
-    participant Map as Map
-    participant StringBuilder as StringBuilder
-    participant Files as Files
-    participant IOException as IOException
-    participant IllegalStateException as IllegalStateException
+    participant CB as ClassName
+    participant FU as FileUtils
+    participant JI as JavaItem
+    participant MS as Map<String, List<String>>
+    participant FL as Files
+    participant J as JavaClass
+    participant JM as JavaMethod
+    participant MC as MarkdownContent
 
-    Note over DocGenerator: Caller
+    CB->>FU: Create 'biz' directory as outputDir
+    CB-->>FU: outputDir
 
-    DocGenerator->>File: new File(String, String)
-    File->>File: getCanonicalFile()
-    File-->>DocGenerator: File
+    CB->>FU: Get canonical file for inputDirectoryPath
+    FU-->>CB: dir
 
-    DocGenerator->>File: exists()
-    File-->>DocGenerator: boolean
+    alt Check if the directory exists and is a directory
+        CB->>CB: generateAll(outputDir)
+        CB->>CB: scanDirectory(dir)
+        CB-->>JI: List<JavaItem> javaItems
 
-    DocGenerator->>File: isDirectory()
-    File-->>DocGenerator: boolean
+        CB->>CB: mapPackageToClassDefs(javaItems)
+        CB-->>MS: Map<String, List<String>> classNameByPackage
 
-    Note over DocGenerator, IllegalStateException: Directory exists?
+        MS->>MS: Iterate over entries
+        MS->>CB: packageName
+        MS->>CB: markdownForPackage
 
-    alt Directory exists
-        DocGenerator->>File: mkdirs()
+        CB->>FU: Check if markdownFileForPackage exists
+        FU-->>CB: markdownFileForPackageExists
 
-        DocGenerator->>File: new File(String, String)
-        File->>File: getParentFile()
-        File->>File: getCanonicalFile()
-        File->>File: mkdirs()
+        alt markdownFileForPackage does not exist
+            CB->>CB: Create markdown content for package
+            CB->>FU: Write markdown content to markdownFileForPackage
+            FU-->>FL: Files.write(markdownFileForPackage.toPath(), markdownBuilder.toString().getBytes(StandardCharsets.UTF_8))
+        else
+            Note over CB: Markdown file already exists, skip.
+        end
 
-        DocGenerator->>File: mkdirs()
-
-        DocGenerator->>File: new File(String, String)
-        File->>File: getParentFile()
-        File->>File: getCanonicalFile()
-
-        DocGenerator->>File: exists()
-        File-->>DocGenerator: boolean
-
-        DocGenerator->>List: scanDirectory(File)
-        List-->>DocGenerator: List<JavaItem>
-
-        DocGenerator->>Map: mapPackageToClassDefs(List<JavaItem>)
-        Map-->>DocGenerator: Map<String, List<String>>
-
-        Map->>Map: entrySet()
-        Map-->>Map: Stream<Map.Entry<String, List<String>>>
-
-        Map->>Map: forEach(entry -> {
-            final String packageName = entry.getKey();
-            final String markdownForPackage = packageName.replace(".", "_") + "-biz.md";
-            File markdownFileForPackage = new File(outputDir, markdownForPackage);
-            if (markdownFileForPackage.exists()) {
-                return;
-            }
-            final StringBuilder markdownBuilder = new StringBuilder();
-            markdownBuilder.append("# Package ").append(packageName).append(" createClassStream(javaItems, packageName).forEach(javaClass -> { markdownBuilder.append(\"## Class \").append(javaClass.getSimpleName()).append(\" createMethodFilter(javaItems, javaClass).forEach(javaMethod -> { methodCodeListingJava(markdownBuilder, javaMethod); generateMarkdownContentForMethod(\"Concepts\", PRODUCT_MANAGER + \"As an product manager writing docs list any business concepts or domain objects found in this code\", markdownBuilder, javaClass, javaMethod); }); }); try { Files.write(markdownFileForPackage.toPath(), markdownBuilder.toString().getBytes(StandardCharsets.UTF_8)); } catch (IOException e) { throw new RuntimeException(e); } });")
-            });
-        });
-
-        DocGenerator-->>Map: void
-        Map-->>DocGenerator: void
-
-        DocGenerator->>IllegalStateException: new IllegalStateException(String)
-        IllegalStateException-->>DocGenerator: Exception
-
-    else Directory does not exist
-        DocGenerator->>IllegalStateException: new IllegalStateException(String)
-        IllegalStateException-->>DocGenerator: Exception
-
+        Note over CB: Continue iteration over packages
+    else
+        Note over CB: Throw an IllegalStateException
+        CB-->>CB: throw new IllegalStateException(String.format("Directory does not exist %s or is not a directory", dir))
     end
 
-    Note over DocGenerator: Exception handling
-
-    DocGenerator->>Files: write(Path, byte[])
-    Files-->>DocGenerator: void
-
-    Note over DocGenerator: End
 ```
 ### Method: generateContentForMethod
 ```java
