@@ -1,21 +1,43 @@
 sequenceDiagram
-    title UML Sequence Diagram for parseFile method
+    title Sequence Diagram for parseFile method
 
-    participant DG as DocGenerator
-    participant CV as ClassVisitor
-    participant F as File
-    participant JI as List<JavaItem>
-    
-    DG->>CV: cv = new ClassVisitor()
+    participant "DocGenerator" as DocGen
+    participant "File" as F
+    participant "List<JavaItem>" as JI
+    participant "ClassVisitor" as CV
+    participant "Exception" as E
+
+    Note over DocGen: Create DocGenerator instance
+    activate DocGen
+    Note over F: Create File instance
+    activate F
+    Note over JI: Create List<JavaItem> instance
+    activate JI
+
+    DocGen->>CV: Create ClassVisitor instance
     activate CV
-    CV-->>DG: cv.run(F)
-    Note right of CV: Parsing process
-    CV-->>JI: List<JavaItem> items
-    DG->>JI: javaItems.addAll(items)
-    
-    Note over DG: Exception handling
-    Note over CV: Exception occurs
-    deactivate CV
-    DG->>DG: printStackTrace()
-    
-    Note over DG: Method completed
+
+    DocGen->>CV: Call cv.run(file)
+    CV->>F: Read file
+    activate F
+    F-->>CV: Return file content
+    deactivate F
+
+    CV->>JI: Run class visitor on file
+    activate JI
+    JI-->>CV: Return list of JavaItems
+    deactivate JI
+
+    DocGen->>JI: Add JavaItems to list
+    deactivate JI
+
+    Note over DocGen: Error handling
+    DocGen->>E: Exception e
+    activate E
+    E-->>DocGen: Print stack trace
+    deactivate E
+
+    Note over JI: List of parsed JavaItems
+
+    Note over DocGen: End of parseFile method
+    deactivate DocGen

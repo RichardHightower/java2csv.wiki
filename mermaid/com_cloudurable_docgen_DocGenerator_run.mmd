@@ -1,99 +1,51 @@
 sequenceDiagram
-    title UML Sequence Diagram: run() Method in com.cloudurable.docgen.DocGenerator
-
-    participant DocGenerator
+    title UML Sequence Diagram - run() method in com.cloudurable.docgen.DocGenerator
+    participant Gen as DocGenerator
     participant File
-    participant List
-    participant JavaItem
-    participant CSVWriter
-    participant FileWriter
-    participant IllegalStateException
-    participant String
-
-    Note right of DocGenerator: Creates CSV file from input directory
-
-    DocGenerator->>File: File dir = new File(inputDirectoryPath).getCanonicalFile()
-    activate File
-    File-->>DocGenerator: dir
-
-    Note right of DocGenerator: Checks if the directory exists and is a directory
-
-    DocGenerator->>File: if (dir.exists() && dir.isDirectory())
-    activate File
-    File-->>DocGenerator: true
-
-    Note left of DocGenerator: Scans the directory for Java items
-
-    DocGenerator->>DocGenerator: List<JavaItem> javaItems = scanDirectory(dir)
-    activate DocGenerator
-
-    DocGenerator->>Dir: dir.getAbsolutePath()
-    activate Dir
-    Dir-->>DocGenerator: directoryPath
-
-    DocGenerator->>scanDirectory: Call scanDirectory(directoryPath)
-    activate scanDirectory
-
-    scanDirectory->>List: Stream directory and map to JavaItems
-    activate List
-    List-->>scanDirectory: javaItemsList
-
-    scanDirectory->>collect: Collect rows of JavaItems
-    activate collect
-    collect-->>scanDirectory: listOfRows
-
-    scanDirectory->>JavaItem: Call row() on each JavaItem
-    activate JavaItem
-    JavaItem-->>scanDirectory: row
-
-    collect-->>scanDirectory: listOfRows
-
-    scanDirectory-->>DocGenerator: javaItems
-
-    Note right of DocGenerator: Writes the JavaItems to CSV file
-
-    DocGenerator->>CSVWriter: Create CSVWriter object with FileWriter object
-    activate CSVWriter
-
-    DocGenerator->>FileWriter: FileWriter(outputFile)
-    activate FileWriter
-    FileWriter-->>DocGenerator: fileWriter
-
-    CSVWriter-->>DocGenerator: csvWriter
-
-    DocGenerator->>CSVWriter: Write headers
-    activate CSVWriter
-
-    DocGenerator->>JavaItem: Call headers() on JavaItem
-    activate JavaItem
-    JavaItem-->>DocGenerator: headersList
-
-    CSVWriter-->>DocGenerator: csvWriter
-
-    DocGenerator->>CSVWriter: Write each row
-    activate CSVWriter
-
-    DocGenerator->>List: Loop through rows and write CSV
-    activate List
-
-    List->>CSVWriter: Write each row
-    activate CSVWriter
-    CSVWriter-->>List: success/failure status
-    List-->>DocGenerator: success/failure status
-    CSVWriter-->>DocGenerator: csvWriter
-
-    DocGenerator-->>CSVWriter: Close CSVWriter
-    deactivate CSVWriter
+    participant JavaItems
+    participant Lines
+    participant Writer
     
-    DocGenerator-->>List: End loop
-    deactivate List
-
-    DocGenerator->>IllegalStateException: Throw IllegalStateException
-    activate IllegalStateException
-    IllegalStateException-->>DocGenerator: IllegalStateException
-
-    Note over File, IllegalStateException: Directory does not exist
+    Gen->>File: Create instance of File
+    activate File
+    File-->>Gen: Return File instance
     
-    deactivate File
-    deactivate DocGenerator
-    deactivate IllegalStateException
+    Gen->>File: Call getCanonicalFile()
+    File-->>Gen: Return canonical file
+    
+    Gen->>File: Check if directory exists
+    File-->>Gen: Return true if directory exists
+    
+    Gen->>File: Check if directory is a directory
+    File-->>Gen: Return true if directory is a directory
+    
+    alt Directory exists and is a directory
+        Gen->>JavaItems: Call scanDirectory(dir)
+        activate JavaItems
+        JavaItems-->>Gen: Return List of JavaItems
+        deactivate JavaItems
+        
+        Gen->>Lines: Convert javaItems to lines
+        activate Lines
+        Lines-->>Gen: Return List of lines
+        deactivate Lines
+        
+        Gen->>Writer: Create instance of CSVWriter
+        activate Writer
+        Writer-->>Gen: Return CSVWriter instance
+        deactivate Writer
+        
+        Gen->>Writer: Call writeNext(headers.toArray())
+        activate Writer
+        Writer-->>Gen: Success
+        deactivate Writer
+        
+        loop For each line in lines
+            Gen->>Writer: Call writeNext(line.toArray())
+            activate Writer
+            Writer-->>Gen: Success
+            deactivate Writer
+        end
+    else Directory does not exist or is not a directory
+        Gen-->>Gen: Throw IllegalStateException
+    end

@@ -1,40 +1,96 @@
 sequenceDiagram
     participant DocGenerator
+    participant File
     participant outputDir
     participant mermaidDir
     participant imagesDir
+    participant FileUtils
     participant files
     participant imageFiles
     participant mermaidFile
     participant mermaidContent
     participant error
     participant i
+    participant Result
     participant result
-    participant imageFile
-    
-    Note over DocGenerator: genImageIfMissing()
-    DocGenerator->outputDir: Get parent file of outputFile
-    outputDir->mermaidDir: Create mermaid directory
-    outputDir->imagesDir: Create images directory
-    mermaidDir-->files: List .mmd files
-    alt files != null
-        files->>imageFiles: Map .mmd to .png
-        imageFiles->mermaidFile: Get mermaid file
-        mermaidFile->>mermaidContent: Read file content
-        mermaidFile->>imageFile: Check modified date
-        alt mermaidFile.lastModified() > imageFile.lastModified()
-            imageFile->DocGenerator: Regenerate image
-            imageFile->>mermaidFile: Read mermaid content
-            alt !error.isBlank()
-                mermaidContent-->>DocGenerator: Chat error message
-                mermaidContent->>mermaidFile: Write new content
-            else
-                mermaidFile->>result: Run mmdc command
-                alt result.result == 0
-                    result-->>DocGenerator: Print success message
-                else
-                    result-->>DocGenerator: Print error message
-                end
-            end
-        end
+
+    Note right of DocGenerator: genImageIfMissing()
+
+    DocGenerator->File: outputFile
+    File->outputDir: getParentFile()
+    outputDir->mermaidDir: new File(outputDir, "mermaid")
+    outputDir->imagesDir: new File(outputDir, "images")
+    mermaidDir->files: listFiles()
+    files-->>DocGenerator: files
+
+    Note over DocGenerator: files != null?
+
+    DocGenerator->FileUtils: readFile(mermaidFile)
+
+    loop for each file in files
+        files->File: getName()
+        mermaidDir->imageFile: replace(".mmd", ".png")
+        File->imageFiles: add(imageFile)
     end
+
+    imageFiles-->>DocGenerator: imageFiles
+
+    Note over DocGenerator: forEach imageFile
+
+    DocGenerator->File: getName()
+    mermaidDir->mermaidFile: replace(".png", ".mmd")
+    mermaidFile->FileUtils: readFile(mermaidFile)
+    mermaidFile->imageFile: lastModified()
+    imageFile->mermaidFile: lastModified()
+
+    Note right of DocGenerator: mermaidFile.lastModified() > imageFile.lastModified()?
+
+    Note over DocGenerator: Regenerating imageFile
+
+    Note over DocGenerator: for i = 0 to 2
+
+    Note right of DocGenerator: error.isBlank()?
+
+    error->DocGenerator: chat(error, "output format is a mermaid sequence diagram...")
+    error->DocGenerator: get()
+    error->DocGenerator: extractSequenceDiagram(mermaidContent)
+    error->FileUtils: writeFile(mermaidFile, mermaidContent)
+    
+    Note over DocGenerator: try-catch block
+
+    mermaidFile->result: runMmdc(mermaidFile, imageFile)
+    
+    Note over DocGenerator: if result.result == 0
+
+    Note over DocGenerator: SUCCESS!
+    
+    Note over DocGenerator: break
+
+    Note over DocGenerator: error is not blank
+
+    Note over DocGenerator: for i = 0 to 2
+
+    Note right of DocGenerator: error.isBlank()?
+    
+    error->DocGenerator: chat(error, "output format is a mermaid sequence diagram...")
+    error->DocGenerator: get()
+    error->DocGenerator: extractSequenceDiagram(mermaidContent)
+    error->FileUtils: writeFile(mermaidFile, mermaidContent)
+    
+    Note over DocGenerator: try-catch block
+
+    mermaidFile->result: runMmdc(mermaidFile, imageFile)
+    
+    Note over DocGenerator: if result.result == 0
+
+    Note over DocGenerator: SUCCESS!
+    
+    Note over DocGenerator: break
+
+    DocGenerator-->imageFile: "Regenerating " + imageFile
+    
+    Note over DocGenerator: end of forEach imageFile
+
+    files->DocGenerator: null
+
+    Note over DocGenerator: end of if(files != null)
