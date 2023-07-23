@@ -1,24 +1,23 @@
 sequenceDiagram
-    title extractSequenceDiagram method for class com.cloudurable.docgen.DocGenerator
-
-    participant System
-    participant com.cloudurable.docgen.DocGenerator
-
-    System-->>com.cloudurable.docgen.DocGenerator: extractSequenceDiagram(mermaidCode)
-    com.cloudurable.docgen.DocGenerator-->>System: extractedCode
-
-    Note right of com.cloudurable.docgen.DocGenerator: Replace mermaid code characters
-
-    com.cloudurable.docgen.DocGenerator-->>com.cloudurable.docgen.DocGenerator: Iterate through each line
-
-    alt Found start of sequence diagram
-        com.cloudurable.docgen.DocGenerator-->>System: Append line to extractedCode (if line starts with sequenceDiagram)
-    else
-        alt Line is an indented line
-            com.cloudurable.docgen.DocGenerator-->>com.cloudurable.docgen.DocGenerator: Append line to extractedCode
-        else
-            com.cloudurable.docgen.DocGenerator-->>System: Append new line to extractedCode
+    participant DocGenerator
+    participant String
+    participant String[]
+    participant StringBuilder
+    Note right of DocGenerator: A note
+    DocGenerator->>String: replace method call
+    DocGenerator->>String: replace method call
+    String[]->>String[]: split method call
+    StringBuilder->>String: append method call
+    DocGenerator-->StringBuilder: append method call
+    Note left of StringBuilder: Another note
+    loop Loop example
+        alt Alternative example
+            DocGenerator->>String: startsWith method call
+        else Option 2
+            break when condition is met
+                String-->DocGenerator: append method call
+            end
         end
+        DocGenerator->>StringBuilder: append method call
     end
-
-    System-->>com.cloudurable.docgen.DocGenerator: Return extractedCode (trimmed)
+    DocGenerator->String: toString method call

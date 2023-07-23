@@ -1,0 +1,81 @@
+sequenceDiagram
+
+    title UML Sequence Diagram: scanDirectory Method
+    
+    participant DocGenerator
+    participant File
+    participant List
+    participant JavaItem
+    participant IOException
+    participant ArrayList
+    participant Stream
+    participant Path
+    participant Files
+    
+    Note over DocGenerator: Create scanDirectory method
+    
+    DocGenerator->>File: directoryPath (File directoryPath)
+    activate File
+    
+    Note over DocGenerator, File: Initialize javaItems = new ArrayList<>(32)
+    
+    DocGenerator->>ArrayList: javaItems (javaItems)
+    activate ArrayList
+    
+    DocGenerator->>Stream: walk (Files.walk(directoryPath.toPath()))
+    activate Stream
+    
+    Stream->>Path: Convert directoryPath to Path
+    activate Path
+    
+    Stream->>Files: Walk directoryPath
+    activate Files
+    
+    Note over Stream, Files: Filter regular files and files with .java extension
+    
+    loop Files walk
+        Files->>Files: Filter regular files
+        alt Files filter pass
+            Files-->>Stream: Return filtered files
+        else Files filter fail
+            break
+        end
+        
+        Files->>Files: Filter files with .java extension
+        alt Files filter pass
+            Files-->>Stream: Return filtered .java files
+        else Files filter fail
+            break
+        end
+        
+        Stream->>Path: Return filtered .java files as Path
+        activate Path
+        
+        Path->>File: Convert Path to File
+        activate File
+        
+        DocGenerator->>javaItems: parseFile (parseFile(p.toFile(), javaItems))
+        activate javaItems
+        
+        File-->>-Path: Return parsed java item (to javaItems)
+        deactivate File
+        
+        Path-->>-Stream: Return parsed java item (to javaItems)
+        deactivate Path
+        
+    end
+    
+    DocGenerator->>IOException: Handle IOException
+    activate IOException
+    
+    Note over DocGenerator, IOException: Handle any IOException during scanning
+    
+    IOException-->>DocGenerator: Return javaItems or exception message
+    deactivate IOException
+    
+    Note over DocGenerator, javaItems: Return javaItems
+    DocGenerator-->>List: Return javaItems
+    deactivate DocGenerator
+    deactivate List
+    
+    return javaItems

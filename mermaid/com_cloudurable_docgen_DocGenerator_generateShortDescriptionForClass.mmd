@@ -1,39 +1,42 @@
 sequenceDiagram
+    title generateShortDescriptionForClass for class DocGenerator
+
     participant DocGenerator
     participant JavaItem
-    participant JavaClass
     participant List
     participant String
     participant Exception
     participant chat
 
-    Note right of DocGenerator: A note
+    Note right of DocGenerator: A short description is being generated
+    activate DocGenerator
+    DocGenerator->>JavaItem: getJavaMethodsForClass(javaClass, javaItems)
+    activate JavaItem
+    JavaItem-->>DocGenerator: methods
+    deactivate JavaItem
     
-    DocGenerator->>DocGenerator: generateShortDescriptionForClass(javaItems, javaClass)
-    Note right of DocGenerator: Initialize variables
+    DocGenerator->>JavaItem: getFieldsForClass(javaClass, javaItems)
+    activate JavaItem
+    JavaItem-->>DocGenerator: fields
+    deactivate JavaItem
     
-    DocGenerator->>DocGenerator: getJavaMethodsForClass(javaClass, javaItems)
-    DocGenerator-->>JavaItem: getJavaMethodsForClass
+    activate String
+    DocGenerator-->>String: String.format()
+    Note right of String: formatted data
+    deactivate String
     
-    DocGenerator->>DocGenerator: getFieldsForClass(javaClass, javaItems)
-    DocGenerator-->>JavaItem: getFieldsForClass
-    
-    DocGenerator->>JavaClass: getDefinition()
-    JavaClass-->>DocGenerator: Definition
-    
-    DocGenerator->>JavaClass: getJavadoc()
-    DocGenerator->>JavaClass: getJavadoc()
-    Note over JavaClass: Concatenate Javadoc for class
-    
-    DocGenerator->>DocGenerator: chat(directive, "output should be in markdown format")
-    DocGenerator->>chat: chat()
+    activate chat
+    DocGenerator->>chat: chat(directive, "output should be in markdown format")
+    deactivate chat
 
-    opt Exception caught
-        DocGenerator-->>Exception: printStackTrace()
-        Exception-->>DocGenerator: ""
-    end
+    Note right of DocGenerator: Exception handling
+    activate Exception
+    DocGenerator-->>Exception: Exception is caught
+    deactivate Exception
     
-    DocGenerator-->>String: output
+    activate String
+    DocGenerator->>String: return output
     String-->>DocGenerator: output
+    deactivate String
     
-    Note left of DocGenerator: Return output
+    Note right of DocGenerator: Return the generated short description

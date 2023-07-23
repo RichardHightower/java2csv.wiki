@@ -1,39 +1,26 @@
 sequenceDiagram
+    title UML Sequence Diagram for generateMethodJavaDoc method
+
     participant DocGenerator
     participant JavaItem
     participant StringBuilder
-    participant String
     participant Exception
 
-    Note over DocGenerator: Create method generateMethodJavaDoc
-    DocGenerator->>StringBuilder: initialize markdownBuilder
-    DocGenerator->>JavaItem: retrieve javaClass
-    JavaItem->JavaItem: get classJavaDoc
-    DocGenerator->>JavaItem: retrieve javaMethod
-    JavaItem->JavaItem: get javaMethod.getJavadoc()
-    Note right of JavaItem: Check if javaMethod.javadoc\nis null or blank
-    JavaItem-->>DocGenerator: boolean result
-    DocGenerator-->>JavaItem: result
-    alt javaMethod.getJavadoc() is null or blank
-        DocGenerator->>StringBuilder: append "## METHOD JAVADOC " + javaMethod.getDefinition()
-        DocGenerator->>JavaItem: retrieve javaMethod
-        JavaItem->>JavaItem: getSimpleName
-        JavaItem->>JavaItem: getName
-        JavaItem->>JavaItem: retrieve javaClass
-        JavaItem->>JavaItem: getSimpleName
-        JavaItem->JavaItem: getBody
-        DocGenerator->>JavaItem: get classJavaDoc
-        JavaItem-->DocGenerator: classJavaDoc
-        DocGenerator->JavaItem: getSimpleName
-        DocGenerator->StringBuilder: append "### " + javaMethod.getSimpleName()
-        DocGenerator->>JavaItem: getSimpleName
-        DocGenerator->>StringBuilder: append "java\n" + output + "\n"
-        alt output is not null or blank
-            JavaItem-->DocGenerator: output
-        else output is null or blank
-            DocGenerator-->>Exception: handle exception
+    Note over DocGenerator: Define generateMethodJavaDoc method
+
+    DocGenerator->JavaItem: Call generateMethodJavaDoc method
+    alt javaMethod.getJavadoc isBlank
+        StringBuilder->StringBuilder.append: Append Method JavaDoc heading to the markdownBuilder
+        Note right of DocGenerator: Call chat method
+        DocGenerator->>Exception: Handle Exception
+    else
+        StringBuilder->StringBuilder.append: Append Method JavaDoc heading to the markdownBuilder
+        Note right of DocGenerator: Call chat method
+        alt output isNotBlank
+            StringBuilder->StringBuilder.append: Append Method heading to the markdownBuilder
+            StringBuilder->StringBuilder.append: Append Java code block to the markdownBuilder
+        else
+            Note right of DocGenerator: Handle Exception
+            DocGenerator->>Exception: Handle Exception
         end
-    else javaMethod.getJavadoc() is not null or blank
-        Note over DocGenerator: Do nothing
-        Note left of StringBuilder: Another note
     end

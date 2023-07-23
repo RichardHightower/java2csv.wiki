@@ -1,28 +1,42 @@
 sequenceDiagram
-    participant SoftwareEngineer
+    title UML Sequence Diagram for stepByStepMethodDescription()
+    participant DocGenerator
     participant JavaItem
-    participant JavaMethod
+    participant Exception
     participant StringBuilder
     participant String
-    participant StringBuilder
-    participant chat
+    participant chat()
     participant output
 
-    SoftwareEngineer->>JavaItem: Call stepByStepMethodDescription(javaClass, javaMethod)
-    JavaItem->>JavaMethod: getSimpleName()
-    JavaItem->>JavaClass: getName()
-    JavaMethod->>JavaItem: getBody()
-    JavaMethod-->SoftwareEngineer: Return javaMethod.getBody()
-    SoftwareEngineer->>String: format()
-    String->>chat: Call chat()
-    chat-->SoftwareEngineer: Return output
-    opt Output is not blank
-        SoftwareEngineer->>StringBuilder: Call append()
-        StringBuilder->>String: Append "### javaMethod.getSimpleName() Step by Step"
-        StringBuilder->>output: Append output
-        SoftwareEngineer->>StringBuilder: Call toString()
-        StringBuilder-->SoftwareEngineer: Return markdownBuilder.toString()
+    Note over DocGenerator: Create a Step by Step<br>Method Description
+
+    DocGenerator->>StringBuilder: Create markdownBuilder<br>object
+    Note right of DocGenerator: StringBuilder markdownBuilder = new StringBuilder() 
+
+    DocGenerator->>chat(): Call chat() method<br>with formatted message<br>and target output
+    Note right of DocGenerator: chat(String.format(message,<br>javaMethod, javaClass,<br>javaMethod.getBody()),"output should be<br>in markdown format")
+
+    chat()->>output: Store the output<br>from the chat() method
+
+    DocGenerator->>String: Check if output is not<br>null or blank
+    Note right of DocGenerator: if(output != null && !output.isBlank())
+
+    String-->DocGenerator: Return empty string<br>if output is null or blank
+    Note left of DocGenerator: return ""
+
+    DocGenerator->>StringBuilder: Append markdown<br>header to markdownBuilder<br>object
+    Note right of DocGenerator: markdownBuilder.append("<br>### ").<br>append(javaMethod.getSimpleName()).<br>append(" Step by Step<br>")
+    
+    DocGenerator->>StringBuilder: Append output<br>to markdownBuilder<br>object
+    Note right of DocGenerator: markdownBuilder.append("<br>").<br>append(output).<br>append("<br>")
+
+    StringBuilder-->DocGenerator: Return markdown<br>description from<br>markdownBuilder object
+    Note left of DocGenerator: return markdownBuilder.toString()
+
+    alt Exception occurs
+        DocGenerator->>Exception: Handle the exception<br>by printing the stack trace
+        Note left of DocGenerator: e.printStackTrace()
+        
+        Exception-->DocGenerator: Return empty string
+        Note right of DocGenerator: return ""
     end
-    SoftwareEngineer->>Exception: Catch Exception
-    Exception->>Exception: Print Stack Trace
-    Exception-->SoftwareEngineer: Return ""

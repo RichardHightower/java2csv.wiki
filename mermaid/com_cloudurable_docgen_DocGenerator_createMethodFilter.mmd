@@ -1,50 +1,39 @@
 sequenceDiagram
-    title UML Sequence Diagram - createMethodFilter
+    title UML Sequence Diagram: createMethodFilter(com.cloudurable.docgen.DocGenerator)
 
-    participant DocGenerator
-    participant JavaItem
-    participant JavaItemType
+    participant javaItems
+    participant javaClass
+    participant javaItem
+    participant javaMethod
 
-    activate DocGenerator
-    activate JavaItem
-    activate JavaItemType
+    javaItems->>javaItems: List<JavaItem>
+    javaClass->>javaClass: JavaItem
+    javaItem->>javaItem: JavaItem
+    javaMethod->>javaMethod: JavaMethod
 
-    DocGenerator->>JavaItem: createMethodFilter(javaItems, javaClass)
-    JavaItem-->>JavaItem: filterByMethodType()
-    loop Filter by Method Type
-        JavaItem-->>JavaItemType: getType()
-        activate JavaItemType
-        JavaItemType-->>JavaItem: METHOD
-        deactivate JavaItemType
-        opt Filter by Parent
-            JavaItem-->>JavaItem: getParent()
-            JavaItem-->>JavaItem: equals(javaClass)
+    rect rgb(192, 255, 192)
+        loop For each JavaItem in javaItems
+            javaItem-->>javaItem: JavaItem.getType() == JavaItemType.METHOD
+            javaMethod-->>javaItem: JavaItem.getParent().equals(javaClass)
+            javaItem-->>javaMethod: filter
         end
-        opt Check Definition
-            JavaItem-->>JavaItem: getDefinition()
-            JavaItem-->>JavaItem: contains("public static")
-        end
-        opt Filter by simple name
-            JavaItem-->>JavaItem: getSimpleName()
-            JavaItem-->>JavaItem: startsWith("get")
-            alt Option 1
-                JavaItem-->>JavaItem: startsWith("set")
-            else
-                alt Option 2
-                    JavaItem-->>JavaItem: equals("toString")
-                    JavaItem-->>JavaItem: equals("hashCode")
-                    JavaItem-->>JavaItem: equals("equals")
-                    JavaItem-->>JavaItem: equals("builder")
-                else
-                    JavaItem-->>JavaItem: lines()
-                    JavaItem-->>JavaItem: count()
-                    JavaItem-->>JavaItem: > 5
-                end
-            end
-        end
-        JavaItem-->>JavaItem: filtered JavaItems
     end
 
-    deactivate DocGenerator
-    deactivate JavaItem
-    deactivate JavaItemType
+    javaItems-->>javaItems: Stream<JavaItem>
+    javaMethod-->>javaMethod: javaMethod.getDefinition().contains("public static")
+
+    alt Check javaMethod.getSimpleName()
+        javaMethod-->>javaMethod: !javaMethod.getSimpleName().startsWith("get")
+        javaMethod-->>javaMethod: !javaMethod.getSimpleName().startsWith("set")
+        javaMethod-->>javaMethod: !javaMethod.getSimpleName().equals("toString")
+        javaMethod-->>javaMethod: !javaMethod.getSimpleName().equals("hashCode")
+        javaMethod-->>javaMethod: !javaMethod.getSimpleName().equals("equals")
+        javaMethod-->>javaMethod: !javaMethod.getSimpleName().equals("builder")
+    else
+        javaMethod-->>javaMethod: break when booking process fails
+        javaMethod-->>javaMethod: API-->Consumer: show failure
+    end
+
+    javaMethod->>javaMethod: javaMethod.getBody().lines().count() > 5
+
+    javaMethod-->>javaItems: Filtered Stream<JavaItem>

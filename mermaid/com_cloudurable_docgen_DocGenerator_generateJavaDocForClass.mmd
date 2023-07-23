@@ -2,45 +2,44 @@ sequenceDiagram
     participant DocGenerator
     participant JavaItem
     participant StringBuilder
+    Note over DocGenerator: createDocGenerator()
+    Note over JavaItem: createJavaItems()
+    Note over StringBuilder: createStringBuilder()
+    DocGenerator ->> JavaItem: getJavaMethodsForClass(javaClass, javaItems)
+    JavaItem ->> JavaItem: filter methods
+    JavaItem ->> StringBuilder: append("## CLASS JAVADOCS " + javaClass.getSimpleName())
+    JavaItem ->> StringBuilder: append("
 
-    Note over DocGenerator: createDocForClass(javaItems, markdownBuilder, javaClass, classJavadocTmp)
-    
-    DocGenerator->>JavaItem: getJavaMethodsForClass(javaClass, javaItems)
-    JavaItem-->>DocGenerator: methods
-
-    DocGenerator->>JavaItem: getFieldsForClass(javaClass, javaItems)
-    JavaItem-->>DocGenerator: fields
-
-    Note over DocGenerator, StringBuilder: Generate Class Javadoc
-
-    DocGenerator->StringBuilder: append("## CLASS JAVADOCS " + javaClass.getSimpleName())
-    DocGenerator->StringBuilder: append("
-
+    JavaItem ->> DocGenerator: getFieldsForClass(javaClass, javaItems)
+    Note over DocGenerator: createFields()
+    DocGenerator ->> DocGenerator: filter fields
+    DocGenerator ->> StringBuilder: append("
 
 
-    Note right of DocGenerator: directive
-    DocGenerator->>DocGenerator: String.format("As an software engineer write the missing Java Docs for this class" + "
+
+    DocGenerator ->> StringBuilder: append("
 
 
 
 
 
 
+    DocGenerator ->> JavaItem: getDefinition()
+    JavaItem -->> DocGenerator: definition
+    DocGenerator ->> JavaItem: getJavadoc()
+    JavaItem -->> DocGenerator: javadoc
+    Note over DocGenerator: createDirective()
+    Note over DocGenerator: createChat()
+    DocGenerator ->> DocGenerator: chat(directive, "output should be in JavaDoc format")
+    Note over DocGenerator: handleException(e)
+    DocGenerator -->> JavaItem: classJavadocTmp
+    opt classJavadocTmp is not null
+        DocGenerator ->> JavaItem: getName()
+        JavaItem -->> DocGenerator: name
+        DocGenerator ->> StringBuilder: append("## CLASS JAVADOCS " + javaClass.getSimpleName())
+        DocGenerator ->> StringBuilder: append("
 
+        DocGenerator ->> StringBuilder: append("
 
-
-
-    Note over DocGenerator: handle exception
-    DocGenerator->>Exception: e.printStackTrace()
-
-    Note over DocGenerator, StringBuilder: Append classJavadocTmp to markdownBuilder
-    DocGenerator->StringBuilder: append("
-
-
-
-
-
-
-
-    Note right of DocGenerator: return classJavadocTmp
-    DocGenerator-->>return: classJavadocTmp
+    end
+    DocGenerator ->> DocGenerator: return classJavadocTmp

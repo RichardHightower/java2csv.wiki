@@ -1,32 +1,40 @@
 sequenceDiagram
-    title UML Sequence Diagram - generateAll Method
-
-    participant outputDir as outputDir
-    participant com.cloudurable.docgen.DocGenerator as DocGenerator
-    participant File as File
-    participant Arrays as Arrays
-    participant Files as Files
-    participant IOException as IOException
-    participant RuntimeException as RuntimeException
-    participant StandardCharsets as StandardCharsets
-
-    outputDir->>Arrays: listFiles((dir1, name) -> name.endsWith(".md"))
-    Arrays-->>outputDir: File[]
-
-    loop forEach file in File[]
-        outputDir->>File: toPath()
-        File-->>outputDir: Path
-        
-        outputDir->>Files: readString(Path)
-        Files-->>outputDir: String
-        
-        outputDir->>return: String + "\n"
+    title UML Sequence Diagram for generateAll method
+    
+    participant DocGenerator
+    participant outputDir
+    participant Arrays
+    participant File
+    participant Files
+    participant RuntimeException
+    participant StandardCharsets
+    
+    Note over DocGenerator: Start generateAll
+    
+    DocGenerator->outputDir: generateAll(outputDir)
+    
+    Note over DocGenerator: Read files with .md extension
+    
+    outputDir->Arrays: listFiles((dir1, name) -\> name.endsWith(".md"))
+    Arrays-->>outputDir: fileList
+    
+    Note over DocGenerator: Concatenate file contents
+    
+    loop for each file in fileList
+        outputDir->File: file.toPath()
+        File-->>outputDir: filePath
+        outputDir->Files: readString(filePath)
+        Files-->>outputDir: fileContents
+        outputDir->DocGenerator: return fileContents
     end
-
-    outputDir->>Files: write(Path, String.getBytes(StandardCharsets.UTF_8))
-    Files-->>outputDir: void
-
-    opt Exception Handling
-        outputDir->>IOException: IOException
-        IOException-->>outputDir: RuntimeException
-    end
+    
+    Note over DocGenerator: Join file contents
+    
+    DocGenerator->outputDir: collect(joining())
+    outputDir-->>DocGenerator: allFileContents
+    
+    Note over DocGenerator: Write concatenated file contents
+    
+    DocGenerator->Files: write(file.toPath(), allFileContents.getBytes(StandardCharsets.UTF_8))
+    
+    Note over DocGenerator: End generateAll

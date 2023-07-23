@@ -1,22 +1,23 @@
 sequenceDiagram
-    title UML Sequence Diagram for briefDescriptionOfMethod
+    participant "User"
+    participant "Software Engineer"
+    participant "DocGenerator"
 
-    participant DocGenerator as D
-    participant JavaItem as J
-
-    D->>J: call briefDescriptionOfMethod(javaClass, javaMethod)
-
-    alt output is not null and not blank
-        Note right of D: A note
-        D->>J: call chat(...) with formatted string
-        J-->D: return output
-        Note left of D: Append output to markdownBuilder
-        D->>markdownBuilder: append formatted output
-    else output is null or blank
-        Note right of D: A note
-        D->>System.out: Print the exception stack trace
-        Note left of D: Return empty string
-        D->>D: return empty string
+    User->Software Engineer: Request method briefDescriptionOfMethod
+    Software Engineer->DocGenerator: Call method briefDescriptionOfMethod
+    DocGenerator->JavaItem: Get JavaClass
+    DocGenerator->JavaItem: Get JavaMethod
+    Note right of DocGenerator: A note about getting JavaClass and JavaMethod
+    DocGenerator->DocGenerator: Create StringBuilder
+    DocGenerator->Software Engineer: Call method chat
+    Note left of DocGenerator: A note about calling chat method
+    Software Engineer->DocGenerator: Check output from chat method
+    alt Output is not blank
+        DocGenerator->DocGenerator: Append method overview to StringBuilder
+    else Output is blank
+        Note right of Software Engineer: A note about blank output
     end
+    DocGenerator->Software Engineer: Return StringBuilder as markdown
+    Software Engineer->User: Return markdown
 
-    D->>markdownBuilder: return markdownBuilder.toString()
+    title UML Sequence Diagram for briefDescriptionOfMethod()

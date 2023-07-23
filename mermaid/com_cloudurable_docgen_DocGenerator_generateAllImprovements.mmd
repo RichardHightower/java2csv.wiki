@@ -1,38 +1,34 @@
 sequenceDiagram
-    title generateAllImprovements for class com.cloudurable.docgen.DocGenerator
     participant DocGenerator
     participant File
     participant Arrays
     participant Files
-    participant IOException
-    
-    Note right of DocGenerator: A note
-    
-    DocGenerator->>File: Invoke method listFiles((dir1, name) -> name.endsWith(".md"))
-    File-->>DocGenerator: Return array of files
-    
-    loop Iterate through files
-        File->>Arrays: Invoke method stream(array)
-        Arrays-->>File: Return stream of files
-        
-        loop Map files to strings
-            File->>Files: Invoke method toPath()
-            Files-->>File: Return path of file
-            File->>Files: Invoke method readString(path)
-            Files-->>File: Return content of file as string
-            File->>DocGenerator: Return string
-            
-            Note over DocGenerator: Collect strings into 'all'
-            
-            DocGenerator->>DocGenerator: Concatenate strings
-            
-        end
-        
-        DocGenerator->>File: Invoke method write(path, content)
-        File-->>DocGenerator: Write 'all' to file
-    
+    participant RuntimeException
+    participant Collectors
+    participant StandardCharsets
+
+    Note left of DocGenerator: com.cloudurable.docgen.DocGenerator
+
+    DocGenerator->File: outputDir
+    File-->>DocGenerator: outputDir
+
+    DocGenerator->Arrays: outputDir.listFiles(...)
+    Arrays-->>DocGenerator: files
+
+    loop For each File
+        DocGenerator->Files: file.toPath()
+        Files-->>DocGenerator: fileContent
+
+        DocGenerator->RuntimeException: throw new RuntimeException()
+        RuntimeException-->>DocGenerator: e
+
+        DocGenerator->DocGenerator: Collect file content
     end
-    
-    DocGenerator->>IOException: Throw exception
-    
-    Note left of DocGenerator: Another note
+
+    DocGenerator->Files: write(new File(outputDir, "all-improve.md").toPath(), all.getBytes(StandardCharsets.UTF_8))
+
+    Files-->>DocGenerator: success message
+
+    Note over DocGenerator, Files: Handle success
+
+    Note over DocGenerator: generateAllImprovements method completed successfully.
